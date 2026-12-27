@@ -60,3 +60,11 @@ test('Refusal applies only to an isolated candidate',()=>{
  assert.equal(fork(r.specification,f).candidate.nodes[0].queue,60)
  assert.deepEqual(r.specification,original)
 })
+test('Shared applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ n.errorPercent=8;r.specification.candidate.links=['orders>gateway','cache>gateway']
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Shared')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].errorPercent,4)
+ assert.deepEqual(r.specification,original)
+})
