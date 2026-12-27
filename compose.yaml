@@ -10,6 +10,9 @@ services:
       retries: 20
   app:
     image: eclipse-temurin:21-jre-alpine
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     command: ["java","-Xmx512m","-jar","/app.jar"]
     volumes: ["./target/tracelens.jar:/app.jar:ro"]
     ports: ["127.0.0.1:${PORT:-8080}:8080"]
@@ -28,6 +31,9 @@ services:
       DEMO_URL: http://demo:9001
   demo:
     image: eclipse-temurin:21-jre-alpine
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     volumes: ["./target/demo:/demo:ro","./demo/start.sh:/start.sh:ro"]
     command: ["sh","/start.sh"]
     environment:
