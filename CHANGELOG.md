@@ -29,3 +29,7 @@ Local manifest and Jaeger imports, Docker and Kubernetes inventory adapters, Col
 ## 1.0.0-rc.1
 
 Pre-production qualification build. Adds project and environment binding, an optional viewer role, ingestion key rotation, limiting of request sizes and rates, a recent-trace index, on-demand 3D rendering, live trace animation and Windows backup and restore checks. Review docs/security.md, docs/recovery.md and docs/distribution.md before installation. Use a dedicated database and back up before applying migrations.
+
+## 1.0.0-rc.2
+
+Use this candidate in preference to earlier builds. It moves to Spring Boot 4.2.1, Jackson 3, Tomcat 11.0.30 and PostgreSQL JDBC 42.7.15. The dependency workflow independently checks the npm lockfile and packaged JVM libraries, fails on high or critical findings and requires actual Spring Boot package detection. No schema changes from rc.1. The [portable distribution guide](docs/distribution.md) covers Windows installation.

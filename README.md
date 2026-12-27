@@ -93,7 +93,7 @@ See [Connecting applications from Windows](docs/integrations.md) for the optiona
 
 ## Operating and upgrading
 
-Read the [security model](docs/security.md) before connecting applications. Follow [backup and recovery](docs/recovery.md) before applying database migrations. Versioned pre-releases are on [GitHub Releases](https://github.com/Nithish-1622/TraceLens/releases). To prepare a new version on a release branch use `pwsh -File .\ops\Set-Version.ps1 -Version 1.0.0-rc.2` with the next unused version. Update CHANGELOG.md and run Build and Test before tagging. Stable promotion requires owner review.
+Read the [security model](docs/security.md) before connecting applications. Follow [backup and recovery](docs/recovery.md) before applying database migrations. Versioned pre-releases are on [GitHub Releases](https://github.com/Nithish-1622/TraceLens/releases). To prepare a new version on a release branch use `pwsh -File .\ops\Set-Version.ps1 -Version 1.0.0-rc.3` with the next unused version. Update CHANGELOG.md and run Build and Test before tagging. Stable promotion requires owner review.
 
 ## Screenshots
 
