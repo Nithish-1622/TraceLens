@@ -1,7 +1,7 @@
 import NetworkStudio from "./NetworkStudio";
 import Evidence from "./Evidence";
 import { subscribe } from "./live";
-import { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Boxes,
@@ -78,6 +78,7 @@ function App() {
       B(false);
     }
   }
+  const {visible,ids,current,path,graph}=useMemo(()=>{
   const visible =
     archive.length && trace === archive[0].trace
       ? [...archive, ...spans.filter((s) => s.trace !== trace)]
@@ -86,6 +87,15 @@ function App() {
   const current = ids.includes(trace) ? trace : ids[0];
   const path = visible.filter((s) => s.trace === current).reverse();
   const graph = topology(trace && current === trace ? path : spans);
+    return {visible,ids,current,path,graph}
+  },[archive,trace,spans])
+  const latest=useRef<string|undefined>(undefined)
+  useEffect(()=>{
+    if(current&&latest.current!==current&&!trace&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      P(0); R(true)
+    }
+    latest.current=current
+  },[current,trace])
   const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
   const offset = (s: Span) =>
     Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
