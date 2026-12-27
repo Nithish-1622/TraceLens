@@ -1,0 +1,67 @@
+import { station, kinds, type Route, type Station } from "./model.ts";
+type Inventory = {
+  route: Route;
+  source: string;
+  metadata: { name: string; replicas: number; generation?: number }[];
+};
+function validName(n: unknown): string {
+  if (typeof n !== "string" || !/^[A-Za-z0-9._-]{1,80}$/.test(n))
+    throw Error("Invalid service name");
+  return n;
+}
+function record(v: unknown): Record<string, unknown> {
+  if (!v || typeof v !== "object" || Array.isArray(v))
+    throw Error("Expected a JSON object");
+  return v as Record<string, unknown>;
+}
+function integer(x: unknown, min: number, max: number) {
+  if (typeof x !== "number" || !Number.isInteger(x) || x < min || x > max)
+    throw Error("Invalid capacity or revision");
+  return x;
+}
+export function manifest(text: string): Inventory {
+  if (text.length > 1048576) throw Error("File exceeds 1 MiB");
+  const data = record(JSON.parse(text));
+  if (data.format !== "tracelens") throw Error("Unsupported format");
+  if (
+    !Array.isArray(data.services) ||
+    !data.services.length ||
+    data.services.length > 32
+  )
+    throw Error("Use 1–32 services");
+  const nodes: Station[] = data.services.map((item) => {
+    const raw = record(item);
+    const node = station(validName(raw.name));
+    if (raw.kind !== undefined) {
+      const kind = kinds.find((k) => k === raw.kind);
+      if (!kind) throw Error("Unknown resource type");
+      node.kind = kind;
+    }
+    if (raw.workers !== undefined) node.workers = integer(raw.workers, 1, 128);
+    if (raw.meanMs !== undefined) {
+      if (
+        typeof raw.meanMs !== "number" ||
+        !(raw.meanMs > 0 && raw.meanMs <= 60000)
+      )
+        throw Error("Invalid mean latency");
+      node.meanMs = raw.meanMs;
+    }
+    return node;
+  });
+  const names = new Set(nodes.map((n) => n.name));
+  if (names.size !== nodes.length) throw Error("Duplicate service");
+  const entry = validName(data.entry ?? nodes[0].name);
+  if (!names.has(entry)) throw Error("Missing entry");
+  const edges = data.links ?? [];
+  if (!Array.isArray(edges) || edges.length > 96) throw Error("Invalid links");
+  const links = edges.map((l) => {
+    if (
+      typeof l !== "string" ||
+      l.split(">").length !== 2 ||
+      l.split(">").some((n) => !names.has(n))
+    )
+      throw Error("Unknown endpoint");
+    return l;
+  });
+  return { source: data.format, metadata: [], route: { nodes, entry, links } };
+}
