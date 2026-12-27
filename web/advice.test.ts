@@ -138,3 +138,9 @@ test("prefer smallest feasible plan", () => {
     [3, 4, 1],
   );
 });
+import {readdirSync} from "node:fs"
+test('TypeScript module stems remain unique on Windows',()=>{
+ const files=readdirSync(new URL('.',import.meta.url)).filter(name=>/\.tsx?$/.test(name))
+ const stems=files.map(f=>f.toLowerCase().replace(/\.tsx?$/,''))
+ assert.equal(new Set(stems).size,stems.length)
+})

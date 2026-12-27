@@ -17,3 +17,7 @@ Bounded network simulation, event playback, resource inspection, asynchronous ca
 ## 0.4.0-rc.1
 
 Eight evidence-based architecture rules, reversible candidate edits, bounded resource search, persisted alternatives and explicit optimization trade-offs. Includes Windows runner files in the archive.
+
+## 0.4.0-rc.2
+
+Supersedes rc.1, which failed Windows module resolution. Uses distinct component names on case-insensitive filesystems and checks naming in CI.
