@@ -25,3 +25,7 @@ Supersedes rc.1, which failed Windows module resolution. Uses distinct component
 ## 0.5.0-rc.1
 
 Local manifest and Jaeger imports, Docker and Kubernetes inventory adapters, Collector configuration, live edge reconciliation, editable topology previews and Windows integration documentation.
+
+## 1.0.0-rc.1
+
+Pre-production qualification build. Adds project and environment binding, an optional viewer role, ingestion key rotation, limiting of request sizes and rates, a recent-trace index, on-demand 3D rendering, live trace animation and Windows backup and restore checks. Review docs/security.md, docs/recovery.md and docs/distribution.md before installation. Use a dedicated database and back up before applying migrations.
