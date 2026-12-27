@@ -27,6 +27,7 @@ services:
     volumes: ["./target/demo:/demo:ro","./demo/start.sh:/start.sh:ro"]
     command: ["sh","/start.sh"]
     environment:
+      DEMO_BIND: 0.0.0.0
       OTEL_EXPORTER_OTLP_ENDPOINT: http://app:8080
       OTEL_EXPORTER_OTLP_HEADERS: x-lens-key=${INGEST_TOKEN:?set INGEST_TOKEN}
       OTEL_METRICS_EXPORTER: none

@@ -8,7 +8,7 @@ public class Checkout {
     static final HttpClient client = HttpClient.newHttpClient();
 
     public static void main(String[] args) throws Exception {
-        var server = HttpServer.create(new InetSocketAddress(Integer.parseInt(args[0])), 32);
+        var server = HttpServer.create(new InetSocketAddress(System.getenv().getOrDefault("DEMO_BIND","127.0.0.1"),Integer.parseInt(args[0])), 32);
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.createContext("/", exchange -> {
             int status = 200;

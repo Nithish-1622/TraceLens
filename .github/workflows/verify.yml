@@ -2,7 +2,7 @@ name: Verify TraceLens
 on:
   pull_request:
   push:
-    branches: [pre-production, main]
+    branches: [pre-production, main, platform/windows]
     tags: ["v*"]
 permissions:
   contents: read
@@ -44,3 +44,38 @@ jobs:
             README.md
             CHANGELOG.md
             VERSION
+  windows-native:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: ./TraceLens.ps1 Build
+      - name: Native PostgreSQL and Windows JVMs
+        shell: pwsh
+        run: |
+          $bin = (Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\initdb.exe' | Select-Object -Last 1).DirectoryName
+          $data = "$env:RUNNER_TEMP\lensdb"
+          $secret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+          Set-Content "$env:RUNNER_TEMP\dbpass" $secret
+          & "$bin\initdb.exe" -D $data -U postgres -A scram-sha-256 "--pwfile=$env:RUNNER_TEMP\dbpass"
+          & "$bin\pg_ctl.exe" -D $data -l "$env:RUNNER_TEMP\pg.log" -o "-p 55432 -h 127.0.0.1" -w start
+          $env:DB_URL='jdbc:postgresql://127.0.0.1:55432/postgres'
+          $env:DB_USER='postgres'
+          try {
+            @("DB_PASSWORD=$secret","LENS_PASSWORD=$([guid]::NewGuid())","INGEST_TOKEN=$([guid]::NewGuid())") | Set-Content .env
+            pwsh -File ./TraceLens.ps1 Start
+            pwsh -File ./TraceLens.ps1 Test
+          } finally {
+            ./TraceLens.ps1 Stop
+            & "$bin\pg_ctl.exe" -D $data -m fast stop
+          }
