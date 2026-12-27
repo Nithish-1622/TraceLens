@@ -19,3 +19,16 @@ k6 v1.3.0, Linux cloud host, two CPU quota, Java 21 Docker Compose demo, HTTP Ba
 | Earlier 25-request fit | 248.16 ms | 227.86 ms | 20.30 ms | 8.91% |
 
 The two validation windows differed substantially. Warm-up, local CPU contention and authentication can affect both. The second result cannot establish general accuracy or an improvement caused solely by fitting. The residual calibration is valid only for this workload boundary. Revalidate after changing traffic or infrastructure.
+
+## Java scheduler benchmark
+
+After a source build, run in PowerShell from the project root.
+
+```powershell
+javac -cp target/classes -d target/test-classes benchmarks/KernelBench.java
+java -cp 'target/classes;target/test-classes' lens.KernelBench
+```
+
+The benchmark runs 10 warmups followed by 30 measured runs, each with 20,000 requests. It uses one eight-worker station, exponential 10 ms demand, 600 Poisson arrivals/s, 100 waiting slots and seed 42. Median and P95 measure host execution time separately from simulated latency.
+
+At commit 88785b0, OpenJDK 21.0.13 on the two-processor cloud runtime measured a 99.846 ms median and 256.868 ms P95 during concurrent container startup. This is a contention sample, not a service objective. Use a quiet machine and multiple JVM forks before drawing performance conclusions.

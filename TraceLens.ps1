@@ -34,7 +34,7 @@ function Initialize-TraceConfig {
         New-Item .env -ItemType File -Value ($lines -join "`n") | Out-Null
     }
     foreach ($line in Get-Content .env) {
-        if ($line -match '^(LENS_PASSWORD|DB_PASSWORD|INGEST_TOKEN|PORT|DB_URL|DB_USER)=(.+)$') {
+        if ($line -match '^(LENS_PASSWORD|DB_PASSWORD|INGEST_TOKEN|PORT|DB_URL|DB_USER|LENS_PROJECT|LENS_ENV|VIEWER_PASSWORD|INGEST_PREVIOUS)=(.+)$') {
             Set-Item "Env:$($Matches[1])" $Matches[2]
         }
     }
@@ -83,17 +83,20 @@ $env:SERVER_PORT=$env:PORT
 $env:DEMO_URL='http://127.0.0.1:19001'
 try {
     Start-TraceJava app @('-jar','target/tracelens.jar')
+    Remove-Item Env:DB_PASSWORD,Env:VIEWER_PASSWORD,Env:INGEST_PREVIOUS -ErrorAction SilentlyContinue
     $env:OTEL_EXPORTER_OTLP_ENDPOINT=$env:BASE_URL
     $env:OTEL_EXPORTER_OTLP_HEADERS="x-lens-key=$env:INGEST_TOKEN"
     $env:OTEL_LOGS_EXPORTER='none'
     $env:OTEL_METRICS_EXPORTER='none'
     $env:OTEL_BSP_SCHEDULE_DELAY='500'
+    $operatorSecret=$env:LENS_PASSWORD
+    Remove-Item Env:LENS_PASSWORD
     foreach ($service in 'inventory 19003 -','payments 19004 -','orders 19002 127.0.0.1:19003,127.0.0.1:19004','gateway 19001 127.0.0.1:19002') {
         $name,$portNumber,$children=$service.Split(' ')
         $env:OTEL_SERVICE_NAME=$name
         Start-TraceJava $name @('-Xmx128m','-javaagent:target/demo/agent.jar','-cp','target/demo','Checkout',$portNumber,$name,$children)
     }
-    $auth=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("operator:$env:LENS_PASSWORD"))
+    $auth=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("operator:$operatorSecret"))
     foreach ($attempt in 1..90) {
         Start-Sleep 2
         try {

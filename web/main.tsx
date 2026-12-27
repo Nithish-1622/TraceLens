@@ -1,7 +1,7 @@
 import NetworkStudio from "./NetworkStudio";
 import Evidence from "./Evidence";
 import { subscribe } from "./live";
-import { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Boxes,
@@ -21,6 +21,8 @@ const Scene = lazy(() => import("./Scene"));
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const fmt = (v: number) => v.toFixed(1) + " ms";
 function App() {
+  const [workspace,W]=useState<{project:string,environment:string,version:string}>()
+  useEffect(()=>{api("workspace").then(W).catch(e=>E(String(e)))},[])
   const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
@@ -59,7 +61,7 @@ function App() {
       if (p === 1) R(false);
     }, 32);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, trace || spans[0]?.trace]);
   async function checkout(timeout: boolean) {
     B(true);
     N("Sending request…");
@@ -76,6 +78,7 @@ function App() {
       B(false);
     }
   }
+  const {visible,ids,current,path,graph}=useMemo(()=>{
   const visible =
     archive.length && trace === archive[0].trace
       ? [...archive, ...spans.filter((s) => s.trace !== trace)]
@@ -84,6 +87,15 @@ function App() {
   const current = ids.includes(trace) ? trace : ids[0];
   const path = visible.filter((s) => s.trace === current).reverse();
   const graph = topology(trace && current === trace ? path : spans);
+    return {visible,ids,current,path,graph}
+  },[archive,trace,spans])
+  const latest=useRef<string|undefined>(undefined)
+  useEffect(()=>{
+    if(current&&latest.current!==current&&!trace&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      P(0); R(true)
+    }
+    latest.current=current
+  },[current,trace])
   const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
   const offset = (s: Span) =>
     Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
@@ -154,7 +166,7 @@ function App() {
           <>
             <div className="top">
               <div>
-                <small>WORKSPACE / CHECKOUT</small>
+                <small>{workspace ? workspace.project+" / "+workspace.environment+" · v"+workspace.version : "Workspace"}</small>
                 <h1>Service topology</h1>
               </div>
               <div className="actions">
@@ -208,8 +220,8 @@ function App() {
                       2D
                     </button>
                     <button
-                      disabled={!gl}
-                      title={gl ? "Rotate and zoom" : "WebGL2 unavailable"}
+                      disabled={!gl || graph.nodes.length>48}
+                      title={graph.nodes.length>48?"Select a smaller trace for 3D":gl ? "Rotate and zoom" : "WebGL2 unavailable"}
                       className={mode === "3D" ? "on" : ""}
                       onClick={() => M("3D")}
                     >
@@ -226,7 +238,7 @@ function App() {
                       Send request
                     </button>
                   </div>
-                ) : mode === "3D" ? (
+                ) : mode === "3D" && graph.nodes.length<=48 ? (
                   <Suspense fallback="Loading scene…">
                     <Scene
                       graph={graph}
@@ -368,11 +380,12 @@ function App() {
                   </select>
                   <button
                     onClick={() => {
+                      setArchive(path.slice().reverse());
                       T(current);
                       P(0);
                       R(true);
                     }}
-                    disabled={playing}
+                    aria-label="Replay"
                   >
                     <RotateCcw />
                     Replay
@@ -396,6 +409,7 @@ function App() {
                     value={progress}
                     onChange={(e) => {
                       R(false);
+                      setArchive(path.slice().reverse());
                       T(current);
                       P(+e.target.value);
                     }}

@@ -17,8 +17,11 @@ import jakarta.servlet.http.HttpServletRequest;
 class Telemetry {
     private final JdbcTemplate db;
     private final String token;
+    private final String previous;
     private final Live live;
-    Telemetry(Live live, JdbcTemplate db, @Value("${INGEST_TOKEN}") String token) {
+    Telemetry(Live live, JdbcTemplate db, @Value("${INGEST_TOKEN}") String token,
+            @Value("${INGEST_PREVIOUS:}") String previous) {
+        this.previous=previous;
         if (token.isBlank()) throw new IllegalArgumentException("Ingestion token required");
         this.live = live;
         this.db = db;
@@ -27,7 +30,8 @@ class Telemetry {
 
     @PostMapping(value="/v1/traces", consumes="application/x-protobuf", produces="application/x-protobuf")
     byte[] ingest(HttpServletRequest request, @RequestHeader("X-Lens-Key") String key) throws IOException {
-        if (!MessageDigest.isEqual(key.getBytes(),token.getBytes()))
+        if (!MessageDigest.isEqual(key.getBytes(),token.getBytes()) &&
+            (previous.isBlank() || !MessageDigest.isEqual(key.getBytes(),previous.getBytes())))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         byte[] data = request.getInputStream().readNBytes(1048577);
         if (data.length > 1048576) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
@@ -56,6 +60,7 @@ class Telemetry {
         } catch (IOException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        if (rows.isEmpty()) return new byte[0];
         int[] writes = db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed) values(?,?,?,?,?,?,?) on conflict do nothing",rows);
         if (Arrays.stream(writes).anyMatch(n -> n!=0)) live.changed.set(true);
         return new byte[0];
@@ -64,6 +69,7 @@ class Telemetry {
     @Scheduled(fixedDelay=3600000)
     void expire() {
         db.update("delete from span where received < now() - interval '7 days'");
+        db.update("delete from trace_window where last_seen < now() - interval '7 days'");
     }
 
     @GetMapping("/api/incidents")
@@ -85,7 +91,7 @@ class Telemetry {
     @GetMapping("/api/spans")
     List<Map<String,Object>> spans() {
         return db.queryForList("""
-            with latest as (select trace,max(received) last_seen from span group by trace
+            with latest as (select trace,last_seen from trace_window
               order by last_seen desc,trace limit 50)
             select trace,id,parent,service,started::text as nanos,ms,failed
             from span join latest using(trace) order by started desc limit 1500

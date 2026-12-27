@@ -17,7 +17,7 @@ export default function Scene({
     return [(n.x - 50) / 12, 0, (n.y - 50) / 9];
   };
   return (
-    <Canvas camera={{ position: [3, 7, 9], fov: 48 }} dpr={[1, 1.5]}>
+    <Canvas frameloop="demand" camera={{ position: [3, 7, 9], fov: 48 }} dpr={[1, 1.5]}>
       <ambientLight intensity={1.6} />
       <directionalLight position={[1, 6, 2]} intensity={3} />
       <gridHelper
@@ -26,7 +26,7 @@ export default function Scene({
       />
       {graph.edges.map((e) => (
         <Line
-          key={e.from + e.to}
+          key={e.from + ">" + e.to}
           points={[point(e.from), point(e.to)]}
           color={active.includes(e.to) ? "#68edc2" : "#899cff"}
           lineWidth={2}

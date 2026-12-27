@@ -4,7 +4,7 @@
 
 Four Java processes exchange HTTP requests in one demo container. The OpenTelemetry Java agent creates and propagates spans. Spring MVC accepts OTLP protobuf on POST /v1/traces with X-Lens-Key. A batch is limited to 1 MiB and 2,000 spans. Invalid protobuf returns 400, excess returns 413. JDBC writes a batch to PostgreSQL with a unique trace and span ID pair. Duplicate exports have no effect. Names must match [a-zA-Z0-9._-]{1,80}. The receiver drops arbitrary attributes, events, headers and payloads before storage. Names and IDs can still identify applications. Expiration runs hourly for spans older than seven days. Saved experiments remain until the database is removed.
 
-One HTTP Basic operator uses the following APIs. JSON writes require application/json. Browser clients stay on the same origin. Use TLS and a proper identity layer before any network deployment.
+The HTTP Basic operator can use every API below. The optional viewer is limited to authenticated reads. See [security](security.md). JSON writes require application/json. Browser clients stay on the same origin. Use TLS and a proper identity layer before any network deployment.
 
 | Method | Route | Contract |
 |---|---|---|
@@ -15,7 +15,9 @@ One HTTP Basic operator uses the following APIs. JSON writes require application
 
 The browser joins parents inside one trace only. It collapses same-service spans for topology edges and retains them for the waterfall. Each observed cross-service parent-child pair adds evidence to a directed call. Breadth-first levels place services from roots to dependencies. Cycles without roots use level zero. The 2D and 3D views share selection and graph data. No dependency is inferred for an absent parent. A failed span without a failed child is a possible origin. Sampling, clock skew, late delivery and truncation weaken this heuristic. Mean span times include nested client work.
 
-## Experiments
+## Single-service experiments
+
+The separate [network simulator](network.md) models multiple dependent stations. The single-service contract below remains available for simple cache and database comparisons.
 
 Example POST /api/compare
 
@@ -36,7 +38,7 @@ Each model permits 1–128 workers and connections, 1–10,000 ms demand and 0�
 
 ## Decisions
 
-A Java 21 modular monolith and PostgreSQL keep operation local. Direct JDBC handles batches and immutable JSON snapshots. Flyway owns schema changes. React and Three.js load the WebGL scene on demand. Polling and a shared graph projection keep replay independent of a persistent connection. The current renderer targets small graphs. Large graphs need aggregation, layout workers and rendering budgets.
+A Java 21 modular monolith and PostgreSQL keep operation local. Direct JDBC handles batches and immutable JSON snapshots. Flyway owns schema changes. React and Three.js load the WebGL scene on demand. Authenticated change events, periodic snapshot reconciliation and a shared graph projection keep replay independent of a persistent connection. The current renderer targets small graphs. Large graphs need aggregation, layout workers and rendering budgets.
 
 ## Incident investigation
 

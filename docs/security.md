@@ -1,0 +1,9 @@
+# Deployment security
+
+Each process serves one project and environment. Deploy a separate installation with a distinct PostgreSQL database, login, port, and secrets per boundary. For Compose, use a distinct project name and volume per stack. Set LENS_PROJECT and LENS_ENV before first start. The defaults are checkout and local. Identifiers accept 1–64 ASCII letters, numbers, dots, underscores and hyphens. The database records both on first startup. A mismatch rejects initialization. Keep migration permissions confined to the application database. Back up before upgrades, especially before first binding an existing database.
+
+The operator can create experiments and run traffic. Optionally set VIEWER_PASSWORD to enable the viewer account for read-only endpoints and event updates. Use independent random passwords between 16 and 64 ASCII characters. Never commit .env. Authentication uses HTTP Basic with BCrypt verification and no public signup. Use loopback locally. Terminate TLS at a trusted same-origin proxy before any remote access. Do not enable public access to the demo services.
+
+OTLP requires X-Lens-Key. To rotate, set INGEST_PREVIOUS to the old token and INGEST_TOKEN to a fresh random hexadecimal token. Restart the app, update all exporters, verify fresh traces, remove INGEST_PREVIOUS and restart again. Password changes also require a restart. Treat backup archives, application logs and connection settings as sensitive. Keep credentials out of console history.
+
+HTTP JSON writes require a bounded Content-Length and application/json. Cross-site browser POSTs are rejected. CORS is closed. The authenticated WebSocket accepts same-origin clients. Process-wide limits allow 30 operator writes and 100 telemetry batches per second. Rate-limit logins and size limits at the proxy too. The fixed-window limits are local overload protection and do not implement per-user quotas.
