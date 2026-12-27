@@ -1,15 +1,13 @@
 # Pre-production verification
 
+## 0.1 foundation
+
 The tested local workflow covers Java 21, PostgreSQL 16, four OpenTelemetry-instrumented HTTP processes, a React production build and Chromium.
 
 - Maven verify passed two simulation tests covering exact single-request demand, cache bypass, deterministic saturation, percentile ordering and replica scaling.
 - Node passed the graph test covering out-of-order spans, trace isolation and failure origin inference.
 - Compose started successfully after reducing image and container storage. The smoke script checked unauthorized access, invalid credentials and invalid model input. Playwright exercised HTTP 200 and 504, four discovered services, inspection, replay, comparison and a child version with three links. WebGL is conditional in the test.
 - The packaged and Vite workflows passed. An earlier Vite proxy rule intercepted api.ts. Limiting the proxy to /api/ fixed development loading.
-
-## Open work
-
-This build models a selected service with a database and cache. Graph snapshots preserve context but do not drive a full distributed simulation. The demo uses synthetic HTTP services and does not run real payment processing, Redis or an application datastore. Polling, finite history, name-based identity and simple layout limit scalability. Error origins are hypotheses. Dedicated incident storage, WebSocket delivery, calibrated prediction, advanced architecture advice, distributed execution, optional AI, project isolation, SSO, and formal performance and accessibility baselines remain open. No production deployment has been validated.
 
 ## 0.2 release candidate
 
@@ -26,3 +24,13 @@ All 17 browser-domain tests and 19 Java tests passed. Three Chromium scenarios v
 ## 0.5 release candidate
 
 Verified 23 TypeScript tests, 19 Java tests and four Compose browser scenarios, including import and preview. The adapters accept offline extracts. Live Kubernetes access, a running external Collector and third-party application SDKs were not exercised.
+
+## 1.0 release candidate
+
+Local verification passed 24 Java tests, 23 TypeScript tests and five Chromium workflows. The viewer could read metadata and received HTTP 403 for an operator write. Live WebSocket status was checked in the browser. The network screen fit a 390 px viewport without document overflow. Full WCAG conformance has not been audited.
+
+A separate PostgreSQL restore retained the same workspace identity, 1,204 spans, 24 forecasts and 17 experiments as the source. GitHub Actions run 52154726252 also exercised native Windows services and the PowerShell restore drill. See benchmarks/README.md for the scheduler and k6 results.
+
+### Deployment limits
+
+A single application instance and database serve one project and environment. Additional workspaces require separate installations, databases and ports. The synthetic demo does not operate a real financial service. Imported deployment data is a point-in-time snapshot. Multi-host execution, arbitrary traffic mixes, general causal inference, optional scientific or AI services and automated remediation are outside this build. No customer environment, external ingress, SSO, enterprise multi-tenancy, continuous cluster synchronization or production rollout has been validated. Review the outstanding constraints and release criteria before promotion.
