@@ -2,7 +2,7 @@
 
 Visualize the architecture. Understand the execution. Simulate the future.
 
-TraceLens is a local, single-operator engineering workspace. It reconstructs calls from OpenTelemetry spans and compares capacity assumptions with a Java discrete-event simulator. This is a pre-production build.
+TraceLens is a Windows-first engineering workspace with separate operator and viewer roles. It reconstructs calls from OpenTelemetry spans and compares capacity assumptions with a Java discrete-event simulator. This is a pre-production build.
 
 ## Windows 11 quick start
 
@@ -14,11 +14,13 @@ Set-Location TraceLens
 pwsh -File .\TraceLens.ps1 Build
 ```
 
-Create a file named .env in the project folder. Replace these example settings with your local PostgreSQL credentials and two different long random secrets. Keep .env private. The PostgreSQL service must be running.
+Create a file named .env in the project folder. Replace these example settings with your local PostgreSQL credentials and two different long random secrets (use 32 hexadecimal characters or more). Keep .env private. The PostgreSQL service must be running.
 
 ```ini
 DB_URL=jdbc:postgresql://127.0.0.1:5432/tracelens
 DB_USER=tracelens
+LENS_PROJECT=checkout
+LENS_ENV=local
 DB_PASSWORD=replace-with-database-password
 LENS_PASSWORD=replace-with-operator-password
 INGEST_TOKEN=replace-with-random-hex-token
@@ -88,3 +90,11 @@ Use [Network studio](docs/network.md) to edit a dependency graph, fit demand, in
 ## Integrations
 
 See [Connecting applications from Windows](docs/integrations.md) for the optional Collector, Java, Python and Node.js instructions, offline Docker and Kubernetes metadata exports and JSON imports. Load [the sample manifest](integrations/checkout.json) into Network studio to inspect a branch without application telemetry.
+
+## Operating and upgrading
+
+Read the [security model](docs/security.md) before connecting applications. Follow [backup and recovery](docs/recovery.md) before applying database migrations. Versioned pre-releases are on [GitHub Releases](https://github.com/Nithish-1622/TraceLens/releases). To prepare a new version on a release branch use `pwsh -File .\ops\Set-Version.ps1 -Version 1.0.0-rc.2` with the next unused version. Update CHANGELOG.md and run Build and Test before tagging. Stable promotion requires owner review.
+
+## Screenshots
+
+[Service topology](docs/screenshots/topology.png) · [3D workspace](docs/screenshots/scene.png) · [Network studio](docs/screenshots/studio.png)
