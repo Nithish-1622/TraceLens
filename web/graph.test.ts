@@ -58,3 +58,9 @@ test("child overlap is subtracted once and clipped to the parent", () => {
     2,
   );
 });
+test("only successful demand samples enable empirical mode", () => {
+  const history = Array.from({ length: 5 }, (_, i) => span(String(i), i));
+  assert.equal(calibrate(history).nodes[0].demand, "EMPIRICAL");
+  history[0].failed = true;
+  assert.equal(calibrate(history).nodes[0].demand, "FIXED");
+});
