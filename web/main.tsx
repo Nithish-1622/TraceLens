@@ -1,0 +1,373 @@
+import { lazy, Suspense, useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Boxes,
+  Workflow,
+  FlaskConical,
+  Play,
+  Activity,
+  TriangleAlert,
+  Box,
+  RotateCcw,
+} from "lucide-react";
+import { topology, suspected, type Span } from "./graph";
+import Studio from "./Studio";
+import { api } from "./api";
+import "./style.css";
+const Scene = lazy(() => import("./Scene"));
+const gl = !!document.createElement("canvas").getContext("webgl2");
+const fmt = (v: number) => v.toFixed(1) + " ms";
+function App() {
+  const [spans, set] = useState<Span[]>([]),
+    [selected, choose] = useState(""),
+    [trace, T] = useState(""),
+    [mode, M] = useState("Map"),
+    [studio, S] = useState(false),
+    [error, E] = useState(""),
+    [notice, N] = useState(""),
+    [busy, B] = useState(false),
+    [progress, P] = useState(1),
+    [playing, R] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    async function refresh() {
+      try {
+        const data = await api("spans");
+        if (alive) {
+          set(data);
+          E("");
+        }
+      } catch (e) {
+        if (alive) E(String(e));
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 3000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const start = performance.now();
+    const timer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - start) / 4000);
+      P(p);
+      if (p === 1) R(false);
+    }, 32);
+    return () => clearInterval(timer);
+  }, [playing]);
+  async function checkout(timeout: boolean) {
+    B(true);
+    N("Sending request…");
+    try {
+      const { status } = await api("checkout", { timeout });
+      N("Checkout · HTTP " + status + " · awaiting telemetry");
+      T("");
+      P(1);
+      R(false);
+      setTimeout(() => N(""), 5000);
+    } catch (e) {
+      N(String(e));
+    } finally {
+      B(false);
+    }
+  }
+  const ids = [...new Set(spans.map((s) => s.trace))];
+  const current = ids.includes(trace) ? trace : ids[0];
+  const path = spans.filter((s) => s.trace === current).reverse();
+  const graph = topology(trace && current === trace ? path : spans);
+  const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
+  const offset = (s: Span) =>
+    Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
+  const duration = Math.max(0.001, ...path.map((s) => offset(s) + s.ms));
+  const active = path
+    .filter(
+      (s) =>
+        progress < 1 &&
+        offset(s) <= duration * progress &&
+        offset(s) + s.ms >= duration * progress,
+    )
+    .map((s) => s.service);
+  const suspect = suspected(path)[0];
+  const lookup = (name: string) => graph.nodes.find((n) => n.name === name)!;
+  return (
+    <>
+      <header>
+        <strong>
+          <Boxes size={26} />
+          TraceLens
+        </strong>
+        <nav>
+          <button className={!studio ? "on" : ""} onClick={() => S(false)}>
+            <Workflow />
+            Architecture
+          </button>
+          <button className={studio ? "on" : ""} onClick={() => S(true)}>
+            <FlaskConical />
+            Simulation Studio
+          </button>
+        </nav>
+        <small className={error ? "bad" : "good"}>
+          ● {error ? "Disconnected" : "Live · 3s"}
+        </small>
+      </header>
+      <main>
+        {error && <p role="alert">{error}</p>}
+        {studio ? (
+          <Studio key={node?.name} service={node?.name ?? "service"} />
+        ) : (
+          <>
+            <div className="top">
+              <div>
+                <small>WORKSPACE / CHECKOUT</small>
+                <h1>Service topology</h1>
+              </div>
+              <div className="actions">
+                <button disabled={busy} onClick={() => checkout(true)}>
+                  <TriangleAlert color="#e8b35c" />
+                  Payment timeout
+                </button>
+                <button
+                  disabled={busy}
+                  className="primary"
+                  onClick={() => checkout(false)}
+                >
+                  <Play />
+                  Run checkout
+                </button>
+              </div>
+            </div>
+            {notice && <p role="status">{notice}</p>}
+            <div className="layout">
+              <article className="map">
+                <div className="toolbar">
+                  <span>
+                    {graph.nodes.length} services · {graph.edges.length} links
+                  </span>
+                  <div>
+                    <button
+                      className={mode === "Map" ? "on" : ""}
+                      onClick={() => M("Map")}
+                    >
+                      2D
+                    </button>
+                    <button
+                      disabled={!gl}
+                      title={gl ? "Rotate and zoom" : "WebGL2 unavailable"}
+                      className={mode === "3D" ? "on" : ""}
+                      onClick={() => M("3D")}
+                    >
+                      3D
+                    </button>
+                  </div>
+                </div>
+                {!node ? (
+                  <div className="empty">
+                    <Boxes size={48} />
+                    <h2>Discover your first service</h2>
+                    <p>Run checkout to capture a distributed trace.</p>
+                    <button onClick={() => checkout(false)} disabled={busy}>
+                      Send request
+                    </button>
+                  </div>
+                ) : mode === "3D" ? (
+                  <Suspense fallback="Loading scene…">
+                    <Scene
+                      graph={graph}
+                      active={active}
+                      selected={node.name}
+                      choose={choose}
+                    />
+                  </Suspense>
+                ) : (
+                  <div className="plot">
+                    <svg width="100%" height="100%">
+                      {graph.edges.map((e) => {
+                        const a = lookup(e.from),
+                          b = lookup(e.to);
+                        return (
+                          <line
+                            key={e.from + ">" + e.to}
+                            x1={a.x + "%"}
+                            y1={a.y + "%"}
+                            x2={b.x + "%"}
+                            y2={b.y + "%"}
+                            stroke={
+                              active.includes(b.name) ? "#52deaf" : "#6677b2"
+                            }
+                            strokeWidth="2"
+                            strokeDasharray="6 4"
+                            className={active.includes(b.name) ? "flow" : ""}
+                          />
+                        );
+                      })}
+                    </svg>
+                    {graph.nodes.map((n) => (
+                      <button
+                        key={n.name}
+                        style={{ left: n.x + "%", top: n.y + "%" }}
+                        className={
+                          "node " +
+                          (n.name === node.name ? "on " : "") +
+                          (active.includes(n.name) ? "active" : "")
+                        }
+                        onClick={() => choose(n.name)}
+                      >
+                        <Box />
+                        {n.name}
+                        <small
+                          className={
+                            n.samples.some((s) => s.failed) ? "bad" : "good"
+                          }
+                        >
+                          {n.samples.length} spans
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </article>
+              <article>
+                <small>INSPECTOR</small>
+                <h2>{node?.name ?? "No selection"}</h2>
+                {node && (
+                  <>
+                    <label>
+                      Mean span{" "}
+                      <b>
+                        {fmt(
+                          node.samples.reduce((a, b) => a + b.ms, 0) /
+                            node.samples.length,
+                        )}
+                      </b>
+                    </label>
+                    <label>
+                      Error spans{" "}
+                      <b>
+                        {node.samples.filter((s) => s.failed).length} /{" "}
+                        {node.samples.length}
+                      </b>
+                    </label>
+                    <h3>Calls</h3>
+                    {graph.edges
+                      .filter((e) => e.from === node.name)
+                      .map((e) => (
+                        <button key={e.to} onClick={() => choose(e.to)}>
+                          → {e.to}
+                        </button>
+                      ))}
+                    {!graph.edges.some((e) => e.from === node.name) && (
+                      <p>No downstream spans</p>
+                    )}
+                    <h3>Called by</h3>
+                    {graph.edges
+                      .filter((e) => e.to === node.name)
+                      .map((e) => (
+                        <button key={e.from} onClick={() => choose(e.from)}>
+                          {e.from}
+                        </button>
+                      ))}
+                    {!graph.edges.some((e) => e.to === node.name) && (
+                      <p>No upstream spans</p>
+                    )}
+                    <hr />
+                    <button onClick={() => S(true)}>
+                      <FlaskConical />
+                      Model capacity
+                    </button>
+                  </>
+                )}
+              </article>
+            </div>
+            {path.length > 0 && (
+              <article>
+                <div className="toolbar">
+                  <h3>
+                    <Activity />
+                    Trace replay
+                  </h3>
+                  <select
+                    aria-label="Trace"
+                    value={trace}
+                    onChange={(e) => {
+                      T(e.target.value);
+                      R(false);
+                      P(1);
+                    }}
+                  >
+                    <option value="">Latest · all services</option>
+                    {ids.map((id) => (
+                      <option key={id} value={id}>
+                        {id.slice(0, 12)} ·{" "}
+                        {spans.some((s) => s.trace === id && s.failed)
+                          ? "Error"
+                          : "OK"}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={() => {
+                      T(current);
+                      P(0);
+                      R(true);
+                    }}
+                    disabled={playing}
+                  >
+                    <RotateCcw />
+                    Replay
+                  </button>
+                </div>
+                {suspect && (
+                  <p className="bad">
+                    Possible origin · {suspect.service} reported an error in{" "}
+                    {fmt(suspect.ms)} with no failing child in this trace.
+                    Missing spans may change this conclusion.
+                  </p>
+                )}
+                <label>
+                  <input
+                    aria-label="Replay position"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step=".001"
+                    value={progress}
+                    onChange={(e) => {
+                      R(false);
+                      T(current);
+                      P(+e.target.value);
+                    }}
+                  />
+                  {fmt(duration * progress)}
+                </label>
+                {path.map((s) => (
+                  <button
+                    key={s.id}
+                    className="row"
+                    onClick={() => choose(s.service)}
+                  >
+                    <span>{s.service}</span>
+                    <div>
+                      <i
+                        style={{
+                          left: (offset(s) / duration) * 100 + "%",
+                          width: (s.ms / duration) * 100 + "%",
+                          background: s.failed ? "#ef737b" : "#8b9cff",
+                          opacity: offset(s) > progress * duration ? 0.2 : 1,
+                        }}
+                      />
+                    </div>
+                    {fmt(s.ms)}
+                  </button>
+                ))}
+              </article>
+            )}
+          </>
+        )}
+      </main>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
