@@ -68,3 +68,11 @@ test('Shared applies only to an isolated candidate',()=>{
  assert.equal(fork(r.specification,f).candidate.nodes[0].errorPercent,4)
  assert.deepEqual(r.specification,original)
 })
+test('Idle applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ m.visits=150;m.utilization=.1
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Idle')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].workers,2)
+ assert.deepEqual(r.specification,original)
+})
