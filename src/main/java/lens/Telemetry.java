@@ -60,6 +60,7 @@ class Telemetry {
         } catch (IOException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        if (rows.isEmpty()) return new byte[0];
         int[] writes = db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed) values(?,?,?,?,?,?,?) on conflict do nothing",rows);
         if (Arrays.stream(writes).anyMatch(n -> n!=0)) live.changed.set(true);
         return new byte[0];
