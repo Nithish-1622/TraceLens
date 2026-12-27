@@ -1,5 +1,5 @@
-import Advice from "./Advice";
-import Search from "./Search";
+import Advice from "./AdvicePanel";
+import Search from "./PlanSearch";
 import { useState } from "react";
 import { fixture, scenario, type Route } from "./model";
 import { calibrate } from "./calibration";
