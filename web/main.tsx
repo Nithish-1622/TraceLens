@@ -220,8 +220,8 @@ function App() {
                       2D
                     </button>
                     <button
-                      disabled={!gl}
-                      title={gl ? "Rotate and zoom" : "WebGL2 unavailable"}
+                      disabled={!gl || graph.nodes.length>48}
+                      title={graph.nodes.length>48?"Select a smaller trace for 3D":gl ? "Rotate and zoom" : "WebGL2 unavailable"}
                       className={mode === "3D" ? "on" : ""}
                       onClick={() => M("3D")}
                     >
@@ -238,7 +238,7 @@ function App() {
                       Send request
                     </button>
                   </div>
-                ) : mode === "3D" ? (
+                ) : mode === "3D" && graph.nodes.length<=48 ? (
                   <Suspense fallback="Loading scene…">
                     <Scene
                       graph={graph}
