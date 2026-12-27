@@ -28,67 +28,99 @@ test("silent for unvisited resources", () => {
   r.report.candidate.resources[0].visits = 0;
   assert.deepEqual(findings(r), []);
 });
-test('Saturation applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- 
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Saturation')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
- assert.deepEqual(r.specification,original)
-})
-test('Pool applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- n.kind='DATABASE';m.meanWait=10
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Pool')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
- assert.deepEqual(r.specification,original)
-})
-test('Cache applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- n.kind='CACHE';n.hitPercent=30
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Cache')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].hitPercent,40)
- assert.deepEqual(r.specification,original)
-})
-test('Refusal applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- m.refused=2
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Refusal')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].queue,60)
- assert.deepEqual(r.specification,original)
-})
-test('Shared applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- n.errorPercent=8;r.specification.candidate.links=['orders>gateway','cache>gateway']
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Shared')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].errorPercent,4)
- assert.deepEqual(r.specification,original)
-})
-test('Idle applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- m.visits=150;m.utilization=.1
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Idle')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].workers,2)
- assert.deepEqual(r.specification,original)
-})
-test('Consumer applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- n.kind='QUEUE';m.peakQueue=10
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Consumer')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
- assert.deepEqual(r.specification,original)
-})
-test('Latency applies only to an isolated candidate',()=>{
- const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
- n.meanMs=100;m.meanWait=3
- const original=structuredClone(r.specification)
- const f=findings(r).find(x=>x.id==='Latency')!
- assert.equal(fork(r.specification,f).candidate.nodes[0].meanMs,80)
- assert.deepEqual(r.specification,original)
-})
+test("Saturation applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Saturation")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].workers, 4);
+  assert.deepEqual(r.specification, original);
+});
+test("Pool applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  n.kind = "DATABASE";
+  m.meanWait = 10;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Pool")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].workers, 4);
+  assert.deepEqual(r.specification, original);
+});
+test("Cache applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  n.kind = "CACHE";
+  n.hitPercent = 30;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Cache")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].hitPercent, 40);
+  assert.deepEqual(r.specification, original);
+});
+test("Refusal applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  m.refused = 2;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Refusal")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].queue, 60);
+  assert.deepEqual(r.specification, original);
+});
+test("Shared applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  n.errorPercent = 8;
+  r.specification.candidate.links = ["orders>gateway", "cache>gateway"];
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Shared")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].errorPercent, 4);
+  assert.deepEqual(r.specification, original);
+});
+test("Idle applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  m.visits = 150;
+  m.utilization = 0.1;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Idle")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].workers, 2);
+  assert.deepEqual(r.specification, original);
+});
+test("Consumer applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  n.kind = "QUEUE";
+  m.peakQueue = 10;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Consumer")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].workers, 4);
+  assert.deepEqual(r.specification, original);
+});
+test("Latency applies only to an isolated candidate", () => {
+  const r = record(),
+    n = r.specification.candidate.nodes[0],
+    m = r.report.candidate.resources[0];
+  n.meanMs = 100;
+  m.meanWait = 3;
+  const original = structuredClone(r.specification);
+  const f = findings(r).find((x) => x.id === "Latency")!;
+  assert.equal(fork(r.specification, f).candidate.nodes[0].meanMs, 80);
+  assert.deepEqual(r.specification, original);
+});
+import { alternatives } from "./search.ts";
+test("bounded worker alternatives", () => {
+  const s = record().specification;
+  s.candidate.nodes[0].workers = 128;
+  assert.deepEqual(
+    alternatives(s, "gateway").map((x) => x.workers),
+    [1, 127, 128],
+  );
+  assert.deepEqual(alternatives(s, "unknown"), []);
+});
