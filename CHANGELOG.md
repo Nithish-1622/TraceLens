@@ -5,3 +5,7 @@ Versioned candidates use annotated vMAJOR.MINOR.PATCH-rc.N tags on verified pre-
 ## 0.1.0-rc.1
 
 Retrospective baseline at 919b8d4. Service discovery, trace replay and seeded capacity comparison. The original package manifests predate synchronized versioning.
+
+## 0.2.0-rc.1
+
+Native Windows lifecycle, Windows CI, authenticated change events with polling recovery, seven-day incident retrieval, rolling baselines, ranked hypotheses and upstream impact evidence.
