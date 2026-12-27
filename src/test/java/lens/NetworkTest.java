@@ -16,4 +16,11 @@ class NetworkTest {
         assertEquals(70,result.duration());
         assertEquals(3,result.completed());
     }
+    @Test void cache() {
+        var cache=new Station("a",Station.Kind.CACHE,Station.Source.DECLARED,1,1,1,Demand.FIXED,List.of(),100,0);
+        var route=new Route(List.of(cache,RouteTest.station("b")),List.of("a>b"),"a");
+        var r=new Network(new Scenario(route,Workload.FIXED,10,2,1,0,1)).run();
+        assertEquals(0,r.resources().getLast().visits());
+        assertEquals(1,r.p95());
+    }
 }
