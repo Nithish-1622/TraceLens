@@ -124,3 +124,17 @@ test("bounded worker alternatives", () => {
   );
   assert.deepEqual(alternatives(s, "unknown"), []);
 });
+import { rank } from "./search.ts";
+test("prefer smallest feasible plan", () => {
+  const rows = [1, 4, 3].map((workers) => {
+    const saved = record();
+    saved.report.points = [
+      { model: "Candidate", high: 100, passes: workers > 1 } as any,
+    ];
+    return { workers, saved };
+  });
+  assert.deepEqual(
+    rank(rows).map((r) => r.workers),
+    [3, 4, 1],
+  );
+});
