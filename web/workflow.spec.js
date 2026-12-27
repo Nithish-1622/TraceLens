@@ -45,37 +45,50 @@ test("checkout, discovery, failure, replay and experiment", async ({
   await click("Compare & save");
   await expect(page.getByText(/Parent version #/)).toBeVisible();
 });
-test("forecast, inspect and restore an immutable version", async ({page})=>{
- await page.goto(process.env.BASE_URL||'http://localhost:8080')
- await page.getByRole('button',{name:'Network studio'}).click()
- await page.getByRole('button',{name:'Run network sweep'}).click()
- await expect(page.getByText(/Capacity envelope/)).toBeVisible({timeout:15000})
- await expect(page.getByText(/highest tested passing rate/)).toHaveCount(2)
- await page.getByText('Play events').first().click()
- await expect(page.getByText('Pause')).toBeVisible()
- await page.reload()
- await page.getByRole('button',{name:'Network studio'}).click()
- await page.locator('.history button').first().click()
- await expect(page.getByText(/Capacity envelope/)).toBeVisible()
-})
-test('search worker plans and prepare an evidence-backed fork',async({page})=>{
- test.setTimeout(90000)
- await page.goto(process.env.BASE_URL||'http://localhost:8080')
- await page.getByRole('button',{name:'Network studio'}).click()
- await page.getByRole('button',{name:'Run network sweep'}).click()
- await page.getByRole('button',{name:/Search .* alternatives/}).click()
- await expect(page.locator('ol li')).toHaveCount(5,{timeout:60000})
- await page.getByText(/Low modeled cache coverage/).first().click()
- await page.getByText('Prepare experiment').first().click()
- await expect(page.getByRole('heading',{name:'Candidate model'})).toBeVisible()
-})
-test('load a declared topology and inspect the candidate preview',async({page})=>{
- await page.goto(process.env.BASE_URL||'http://localhost:8080')
- await page.getByRole('button',{name:'Network studio'}).click()
- await page.getByText('Import or export architecture').click()
- await page.getByLabel('Open JSON').setInputFiles('../integrations/checkout.json')
- await page.getByText('Load reviewed graph').click()
- await page.getByText('Candidate preview · 3 stations').click()
- await page.getByRole('button',{name:'catalog',exact:true}).click()
- await expect(page.getByText(/catalog · DATABASE/)).toBeVisible()
-})
+test("forecast, inspect and restore an immutable version", async ({ page }) => {
+  await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Run network sweep" }).click();
+  await expect(page.getByText(/Capacity envelope/)).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByText(/highest tested passing rate/)).toHaveCount(2);
+  await page.getByText("Play events").first().click();
+  await expect(page.getByText("Pause")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.locator(".history button").first().click();
+  await expect(page.getByText(/Capacity envelope/)).toBeVisible();
+});
+test("search worker plans and prepare an evidence-backed fork", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Run network sweep" }).click();
+  await page.getByRole("button", { name: /Search .* alternatives/ }).click();
+  await expect(page.locator("ol li")).toHaveCount(5, { timeout: 60000 });
+  await page
+    .getByText(/Low modeled cache coverage/)
+    .first()
+    .click();
+  await page.getByText("Prepare experiment").first().click();
+  await expect(
+    page.getByRole("heading", { name: "Candidate model" }),
+  ).toBeVisible();
+});
+test("load a declared topology and inspect the candidate preview", async ({
+  page,
+}) => {
+  await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByText("Import or export architecture").click();
+  await page
+    .getByLabel("Open JSON")
+    .setInputFiles("../integrations/checkout.json");
+  await page.getByText("Load reviewed graph").click();
+  await page.getByText("Candidate preview · 3 stations").click();
+  await page.getByRole("button", { name: "catalog", exact: true }).click();
+  await expect(page.getByText(/catalog · DATABASE/)).toBeVisible();
+});

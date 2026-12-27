@@ -76,9 +76,9 @@ test("network editor catches cycles, unknown edges and disconnected stations", (
   );
   assert.match(validate({ ...g, links: ["gateway>unknown"] }), /known/);
 });
-test('declared edges contain no fabricated timing evidence',()=>{
- const graph=topology([],fixture())
- assert.equal(graph.nodes.length,4)
- assert.equal(graph.edges.length,3)
- assert.equal(graph.edges.flatMap(e=>e.spans).length,0)
-})
+test("declared edges contain no fabricated timing evidence", () => {
+  const graph = topology([], fixture());
+  assert.equal(graph.nodes.length, 4);
+  assert.equal(graph.edges.length, 3);
+  assert.equal(graph.edges.flatMap((e) => e.spans).length, 0);
+});

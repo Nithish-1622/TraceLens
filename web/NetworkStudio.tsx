@@ -76,8 +76,8 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
         stations.
       </p>
       <fieldset disabled={busy}>
-        <Inventory load={load} spans={spans} route={base.route}/>
-        <DraftView model={candidate}/>
+        <Inventory load={load} spans={spans} route={base.route} />
+        <DraftView model={candidate} />
         <div className="columns">
           <RouteEditor
             title="Baseline model"
