@@ -17,6 +17,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      SERVER_ADDRESS: 0.0.0.0
       DB_URL: jdbc:postgresql://db/postgres
       DB_PASSWORD: ${DB_PASSWORD}
       LENS_PASSWORD: ${LENS_PASSWORD:?set LENS_PASSWORD}
