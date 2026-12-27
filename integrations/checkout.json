@@ -1,0 +1,10 @@
+{
+  "format": "tracelens",
+  "entry": "store",
+  "services": [
+    {"name":"store","kind":"GATEWAY","workers":4,"meanMs":3},
+    {"name":"basket","kind":"SERVICE","workers":2,"meanMs":18},
+    {"name":"catalog","kind":"DATABASE","workers":3,"meanMs":12}
+  ],
+  "links": ["store>basket","basket>catalog"]
+}
