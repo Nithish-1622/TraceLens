@@ -1,0 +1,60 @@
+x-demo: &demo
+  image: eclipse-temurin:21-jre
+  volumes: ["./target/demo:/demo:ro"]
+  entrypoint: ["java", "-Xmx128m", "-javaagent:/demo/agent.jar", "-cp", "/demo", "Checkout", "9000"]
+  environment: &otel
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://app:8080
+    OTEL_EXPORTER_OTLP_HEADERS: x-lens-key=${INGEST_TOKEN:?set INGEST_TOKEN}
+    OTEL_METRICS_EXPORTER: none
+    OTEL_LOGS_EXPORTER: none
+    OTEL_BSP_SCHEDULE_DELAY: 500
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+  app:
+    image: eclipse-temurin:21-jre
+    command: ["java","-Xmx512m","-jar","/app.jar"]
+    volumes: ["./target/tracelens-0.1.0.jar:/app.jar:ro"]
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db/postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      LENS_PASSWORD: ${LENS_PASSWORD:?set LENS_PASSWORD}
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      DEMO_URL: http://gateway:9000
+  gateway:
+    <<: *demo
+    command: ["gateway","orders:9000"]
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: gateway
+  orders:
+    <<: *demo
+    command: ["orders","inventory:9000,payments:9000"]
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: orders
+  inventory:
+    <<: *demo
+    command: ["inventory","-"]
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: inventory
+  payments:
+    <<: *demo
+    command: ["payments","-"]
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: payments
+volumes:
+  data:
