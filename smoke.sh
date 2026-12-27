@@ -12,3 +12,7 @@ test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/x-p
 test "$(curl -s -o /dev/null -w '%{http_code}' -u "operator:$LENS_PASSWORD" -H 'Content-Type: application/json' -d '{}' "$BASE_URL/api/compare")" = 400
 cd web
 npx playwright test workflow.spec.js
+if [ -n "${VIEWER_PASSWORD:-}" ]; then
+  test "$(curl -s -o /dev/null -w '%{http_code}' -u "viewer:$VIEWER_PASSWORD" "$BASE_URL/api/workspace")" = 200
+  test "$(curl -s -o /dev/null -w '%{http_code}' -u "viewer:$VIEWER_PASSWORD" -H 'Content-Type: application/json' -d '{}' "$BASE_URL/api/checkout")" = 403
+fi
