@@ -14,3 +14,22 @@ export default function(){
  const response=http.post(base+'checkout','{"timeout":false}',{...params,tags:{name:'checkout'}})
  check(response,{'checkout delivered':r=>r.status===200&&r.json('status')===200})
 }
+
+export function setup(){
+ // Prespecify service costs before measurement. No observations from this trial are fitted.
+ const names=['gateway','orders','inventory','payments']
+ const nodes=names.map(name=>({name,kind:'SERVICE',source:'DECLARED',workers:8,meanMs:20,queue:100,demand:'FIXED',samples:[],hitPercent:0,errorPercent:0}))
+ const route={nodes,entry:'gateway',links:['gateway>orders','orders>inventory','orders>payments']}
+ const request={base:{route,workload:'FIXED',rate:3,count:60,users:1,thinkMs:0,seed:42},candidate:route,objective:{p95Ms:500,errorPercent:1,utilizationPercent:90},rates:[3],repeats:3}
+ const job=http.post(base+'forecasts',JSON.stringify(request),params).json()
+ for(let i=0;i<30;i++){
+   sleep(.2)
+   const state=http.get(base+'forecasts/jobs/'+job.id,params).json()
+   if(state.state==='Complete'){
+     const p95=http.get(base+'forecasts/'+state.version,params).json('report.baseline.p95')
+     console.log('Pre-trial model P95 ms: '+p95)
+     return {p95}
+   }
+ }
+ throw Error('No forecast')
+}
