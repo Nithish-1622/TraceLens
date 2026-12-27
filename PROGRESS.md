@@ -18,3 +18,7 @@ The Windows runner verified native Java processes, PostgreSQL and Chromium in Gi
 ## 0.3 release candidate
 
 Network studio now executes bounded serial DAG workloads independently of the original single-service simulator. Verified locally with 19 Java tests, 6 TypeScript tests, 2 Chromium workflows and separate k6 trials documented under benchmarks. Simulation playback is bounded. The arrival profiles do not cover arbitrary trace mixes or parallel fork/join semantics.
+
+## 0.4 release candidate
+
+All 17 browser-domain tests and 19 Java tests passed. Three Chromium scenarios verified the local Compose distribution, including comparison across five worker plans and preparing a recommendation. No production deployment actions are exposed.
