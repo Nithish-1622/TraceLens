@@ -17,8 +17,10 @@ import jakarta.servlet.http.HttpServletRequest;
 class Telemetry {
     private final JdbcTemplate db;
     private final String token;
-    Telemetry(JdbcTemplate db, @Value("${INGEST_TOKEN}") String token) {
+    private final Live live;
+    Telemetry(Live live, JdbcTemplate db, @Value("${INGEST_TOKEN}") String token) {
         if (token.isBlank()) throw new IllegalArgumentException("Ingestion token required");
+        this.live = live;
         this.db = db;
         this.token = token;
     }
@@ -41,7 +43,9 @@ class Telemetry {
                 for (var scope : resource.getScopeSpansList()) for (var s : scope.getSpansList()) {
                     long start = s.getStartTimeUnixNano();
                     if (rows.size() >= 2000 || s.getTraceId().size()!=16 || s.getSpanId().size()!=8
-                        || start <= 0 || s.getEndTimeUnixNano()<start || s.getParentSpanId().size()>8)
+                        || start <= 0 || s.getEndTimeUnixNano()<start || (!s.getParentSpanId().isEmpty() && s.getParentSpanId().size()!=8)
+                        || s.getSpanId().equals(com.google.protobuf.ByteString.copyFrom(new byte[8]))
+                        || s.getTraceId().equals(com.google.protobuf.ByteString.copyFrom(new byte[16])))
                         throw new IllegalArgumentException();
                     rows.add(new Object[]{hex.formatHex(s.getTraceId().toByteArray()),
                         hex.formatHex(s.getSpanId().toByteArray()), hex.formatHex(s.getParentSpanId().toByteArray()),
@@ -52,13 +56,30 @@ class Telemetry {
         } catch (IOException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed) values(?,?,?,?,?,?,?) on conflict do nothing",rows);
+        int[] writes = db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed) values(?,?,?,?,?,?,?) on conflict do nothing",rows);
+        if (Arrays.stream(writes).anyMatch(n -> n!=0)) live.changed.set(true);
         return new byte[0];
     }
 
     @Scheduled(fixedDelay=3600000)
     void expire() {
         db.update("delete from span where received < now() - interval '7 days'");
+    }
+
+    @GetMapping("/api/incidents")
+    List<Map<String,Object>> incidents() {
+        return db.queryForList("""
+            select trace,min(started)::text as nanos,count(distinct service) as affected
+            from span where failed group by trace order by min(started) desc limit 100
+            """);
+    }
+
+    @GetMapping("/api/traces/{id:[a-f0-9]{32}}")
+    List<Map<String,Object>> trace(@PathVariable String id) {
+        return db.queryForList("""
+            select trace,id,parent,service,started::text as nanos,ms,failed
+            from span where trace=? order by started desc limit 1500
+            """,id);
     }
 
     @GetMapping("/api/spans")
