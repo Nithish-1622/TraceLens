@@ -1,7 +1,7 @@
 package lens;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import jakarta.annotation.PreDestroy;
 import java.util.*;
 import java.util.concurrent.RejectedExecutionException;
@@ -25,7 +25,7 @@ class Forecasts {
                 insert into forecast(parent,specification,report,engine)
                 values(?,?::jsonb,?::jsonb,'network-1') returning id
                 """,Long.class,parent,json.writeValueAsString(input),json.writeValueAsString(result));
-        } catch(JsonProcessingException e){throw new IllegalStateException(e);}
+        } catch(JacksonException e){throw new IllegalStateException(e);}
     }
 
     @PostMapping(consumes="application/json")
