@@ -44,3 +44,6 @@ export function fork(input: Sweep, f: Finding): Sweep {
     },
   };
 }
+rules.push((n,m,r)=>{
+if(m.utilization>=.9&&n.workers<128&&n.kind!=='DATABASE')return {id:'Saturation',problem:'Worker saturation',evidence:(m.utilization*100).toFixed(1)+'% busy',experiment:'Add one worker',cost:'Additional CPU and memory',assumption:'Requests can execute independently',verify:'Lower P95 without extra loss',delta:{workers:n.workers+1}}
+})
