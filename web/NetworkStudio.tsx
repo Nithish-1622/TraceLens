@@ -1,3 +1,5 @@
+import Inventory from "./Inventory";
+import DraftView from "./DraftView";
 import Advice from "./Advice";
 import Search from "./Search";
 import { useState } from "react";
@@ -74,6 +76,8 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
         stations.
       </p>
       <fieldset disabled={busy}>
+        <Inventory load={load} spans={spans} route={base.route}/>
+        <DraftView model={candidate}/>
         <div className="columns">
           <RouteEditor
             title="Baseline model"
