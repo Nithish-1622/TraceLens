@@ -47,6 +47,7 @@ jobs:
             TraceLens.ps1
             docs/
             benchmarks/
+            integrations/
             web/workflow.spec.js
             web/package*.json
   windows-native:
