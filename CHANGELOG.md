@@ -21,3 +21,7 @@ Eight evidence-based architecture rules, reversible candidate edits, bounded res
 ## 0.4.0-rc.2
 
 Supersedes rc.1, which failed Windows module resolution. Uses distinct component names on case-insensitive filesystems and checks naming in CI.
+
+## 0.5.0-rc.1
+
+Local manifest and Jaeger imports, Docker and Kubernetes inventory adapters, Collector configuration, live edge reconciliation, editable topology previews and Windows integration documentation.
