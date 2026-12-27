@@ -27,3 +27,13 @@ test('baseline excludes future observations and the active trace',()=>{
  assert.equal(b.center,10)
  assert.equal(baseline([],point,20).state,'Warming up')
 })
+import {investigate} from './incidents.ts'
+test('rank child error with upstream impact above propagated errors',()=>{
+const root={...span("a",1),failed:true}
+const child={...root,id:"b",parent:"a",service:"db",nanos:"2"}
+const report=investigate([root,child],[],10)
+assert.equal(report.candidates[0].s.service,'db')
+assert.deepEqual(report.candidates[0].upstream,['api'])
+assert.equal(report.candidates[1].contrary.length,1)
+assert.equal(investigate([child],[],10).missing,1)
+})
