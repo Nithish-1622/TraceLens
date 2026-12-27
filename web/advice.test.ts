@@ -84,3 +84,11 @@ test('Consumer applies only to an isolated candidate',()=>{
  assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
  assert.deepEqual(r.specification,original)
 })
+test('Latency applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ n.meanMs=100;m.meanWait=3
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Latency')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].meanMs,80)
+ assert.deepEqual(r.specification,original)
+})
