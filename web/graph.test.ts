@@ -64,3 +64,15 @@ test("only successful demand samples enable empirical mode", () => {
   history[0].failed = true;
   assert.equal(calibrate(history).nodes[0].demand, "FIXED");
 });
+import { fixture } from "./model.ts";
+import { validate } from "./validate.ts";
+test("network editor catches cycles, unknown edges and disconnected stations", () => {
+  const g = fixture();
+  assert.equal(validate(g), "");
+  assert.match(validate({ ...g, links: [] }), /reachable/);
+  assert.match(
+    validate({ ...g, links: [...g.links, "database>gateway"] }),
+    /cycle/,
+  );
+  assert.match(validate({ ...g, links: ["gateway>unknown"] }), /known/);
+});
