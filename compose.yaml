@@ -1,13 +1,3 @@
-x-demo: &demo
-  image: eclipse-temurin:21-jre
-  volumes: ["./target/demo:/demo:ro"]
-  entrypoint: ["java", "-Xmx128m", "-javaagent:/demo/agent.jar", "-cp", "/demo", "Checkout", "9000"]
-  environment: &otel
-    OTEL_EXPORTER_OTLP_ENDPOINT: http://app:8080
-    OTEL_EXPORTER_OTLP_HEADERS: x-lens-key=${INGEST_TOKEN:?set INGEST_TOKEN}
-    OTEL_METRICS_EXPORTER: none
-    OTEL_LOGS_EXPORTER: none
-    OTEL_BSP_SCHEDULE_DELAY: 500
 services:
   db:
     image: postgres:16-alpine
@@ -19,7 +9,7 @@ services:
       interval: 3s
       retries: 20
   app:
-    image: eclipse-temurin:21-jre
+    image: eclipse-temurin:21-jre-alpine
     command: ["java","-Xmx512m","-jar","/app.jar"]
     volumes: ["./target/tracelens-0.1.0.jar:/app.jar:ro"]
     ports: ["127.0.0.1:${PORT:-8080}:8080"]
@@ -31,30 +21,16 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       LENS_PASSWORD: ${LENS_PASSWORD:?set LENS_PASSWORD}
       INGEST_TOKEN: ${INGEST_TOKEN}
-      DEMO_URL: http://gateway:9000
-  gateway:
-    <<: *demo
-    command: ["gateway","orders:9000"]
+      DEMO_URL: http://demo:9001
+  demo:
+    image: eclipse-temurin:21-jre-alpine
+    volumes: ["./target/demo:/demo:ro","./demo/start.sh:/start.sh:ro"]
+    command: ["sh","/start.sh"]
     environment:
-      <<: *otel
-      OTEL_SERVICE_NAME: gateway
-  orders:
-    <<: *demo
-    command: ["orders","inventory:9000,payments:9000"]
-    environment:
-      <<: *otel
-      OTEL_SERVICE_NAME: orders
-  inventory:
-    <<: *demo
-    command: ["inventory","-"]
-    environment:
-      <<: *otel
-      OTEL_SERVICE_NAME: inventory
-  payments:
-    <<: *demo
-    command: ["payments","-"]
-    environment:
-      <<: *otel
-      OTEL_SERVICE_NAME: payments
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://app:8080
+      OTEL_EXPORTER_OTLP_HEADERS: x-lens-key=${INGEST_TOKEN:?set INGEST_TOKEN}
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_BSP_SCHEDULE_DELAY: 500
 volumes:
   data:
