@@ -20,6 +20,8 @@ services:
       DB_URL: jdbc:postgresql://db/postgres
       DB_PASSWORD: ${DB_PASSWORD}
       LENS_PASSWORD: ${LENS_PASSWORD:?set LENS_PASSWORD}
+      LENS_PROJECT: ${LENS_PROJECT:-checkout}
+      LENS_ENV: ${LENS_ENV:-local}
       INGEST_TOKEN: ${INGEST_TOKEN}
       DEMO_URL: http://demo:9001
   demo:
