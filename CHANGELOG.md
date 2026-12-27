@@ -9,3 +9,7 @@ Retrospective baseline at 919b8d4. Service discovery, trace replay and seeded ca
 ## 0.2.0-rc.1
 
 Native Windows lifecycle, Windows CI, authenticated change events with polling recovery, seven-day incident retrieval, rolling baselines, ranked hypotheses and upstream impact evidence.
+
+## 0.3.0-rc.1
+
+Bounded network simulation, event playback, resource inspection, asynchronous cancellable jobs, empirical demand fitting, workload sweeps, explicit objectives, paired seeds, immutable forecasts and Windows k6 validation.
