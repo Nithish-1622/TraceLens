@@ -28,6 +28,7 @@ services:
       LENS_PROJECT: ${LENS_PROJECT:-checkout}
       LENS_ENV: ${LENS_ENV:-local}
       INGEST_TOKEN: ${INGEST_TOKEN}
+      INGEST_PREVIOUS: ${INGEST_PREVIOUS:-}
       DEMO_URL: http://demo:9001
   demo:
     image: eclipse-temurin:21-jre-alpine

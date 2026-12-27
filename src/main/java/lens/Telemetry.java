@@ -17,8 +17,11 @@ import jakarta.servlet.http.HttpServletRequest;
 class Telemetry {
     private final JdbcTemplate db;
     private final String token;
+    private final String previous;
     private final Live live;
-    Telemetry(Live live, JdbcTemplate db, @Value("${INGEST_TOKEN}") String token) {
+    Telemetry(Live live, JdbcTemplate db, @Value("${INGEST_TOKEN}") String token,
+            @Value("${INGEST_PREVIOUS:}") String previous) {
+        this.previous=previous;
         if (token.isBlank()) throw new IllegalArgumentException("Ingestion token required");
         this.live = live;
         this.db = db;
@@ -27,7 +30,8 @@ class Telemetry {
 
     @PostMapping(value="/v1/traces", consumes="application/x-protobuf", produces="application/x-protobuf")
     byte[] ingest(HttpServletRequest request, @RequestHeader("X-Lens-Key") String key) throws IOException {
-        if (!MessageDigest.isEqual(key.getBytes(),token.getBytes()))
+        if (!MessageDigest.isEqual(key.getBytes(),token.getBytes()) &&
+            (previous.isBlank() || !MessageDigest.isEqual(key.getBytes(),previous.getBytes())))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         byte[] data = request.getInputStream().readNBytes(1048577);
         if (data.length > 1048576) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
