@@ -80,3 +80,7 @@ See [architecture and contracts](docs/architecture.md) and [verification](PROGRE
 ## Release policy
 
 Use phase branches and focused conventional commits. Integrate verified commits on pre-production. Promote to main through an owner-reviewed release pull request. Never force push, directly push production changes or automatically merge a release.
+
+## Network experiments
+
+Use [Network studio](docs/network.md) to edit a dependency graph, fit demand, introduce resource failures, sweep workloads and compare versions. Follow the [Windows validation guide](benchmarks/README.md) to compare the demo model with a separate k6 run.
