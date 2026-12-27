@@ -41,4 +41,10 @@ class NetworkTest {
             assertTrue(r.frames().size()<=250);
         }
     }
+    @Test void analytical() {
+        var route=new Route(List.of(RouteTest.station("a")),List.of(),"a");
+        var result=new Network(new Scenario(route,Workload.POISSON,50,20000,1,0,42)).run();
+        // Mean waiting time rho*S/(2*(1-rho)) at rho=.5 and S=10 ms.
+        assertEquals(5,result.resources().getFirst().meanWait(),.6);
+    }
 }
