@@ -49,3 +49,12 @@ test("rank child error with upstream impact above propagated errors", () => {
   assert.equal(report.candidates[1].contrary.length, 1);
   assert.equal(investigate([child], [], 10).missing, 1);
 });
+import { exclusive, calibrate } from "./calibration.ts";
+test("child overlap is subtracted once and clipped to the parent", () => {
+  const root = span("a", 0);
+  const child = { ...root, parent: "a", id: "b", nanos: "2000000", ms: 6 };
+  assert.equal(
+    exclusive(root, [child, { ...child, id: "c", nanos: "3000000", ms: 20 }]),
+    2,
+  );
+});
