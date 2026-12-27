@@ -7,8 +7,8 @@ export type Span = {
   service: string;
   failed: boolean;
 };
-export function topology(spans: Span[]) {
-  const names = [...new Set(spans.map((s) => s.service))].sort();
+export function topology(spans: Span[],draft?:{nodes:{name:string}[],links:string[]}) {
+  const names = [...new Set(draft?draft.nodes.map(n=>n.name):spans.map((s) => s.service))].sort();
   const byId = new Map(spans.map((s) => [s.trace + s.id, s]));
   const links = new Map<string, { from: string; to: string; spans: Span[] }>();
   for (const s of spans) {
@@ -18,6 +18,10 @@ export function topology(spans: Span[]) {
     const link = links.get(key) ?? { from, to: s.service, spans: [] as Span[] };
     link.spans.push(s);
     links.set(key, link);
+  }
+  for(const call of draft?.links??[]){
+    const pair=call.split(">")
+    if(pair.length===2&&pair.every(name=>names.includes(name)))links.set(call,{from:pair[0],to:pair[1],spans:[]})
   }
   const edges = [...links.values()];
   const depths = new Map<string, number>();
