@@ -92,3 +92,8 @@ test("load a declared topology and inspect the candidate preview", async ({
   await page.getByRole("button", { name: "catalog", exact: true }).click();
   await expect(page.getByText(/catalog · DATABASE/)).toBeVisible();
 });
+test('authenticate the release metadata and event connection',async({page})=>{
+ await page.goto(process.env.BASE_URL||'http://localhost:8080')
+ await expect(page.getByText(/· v[0-9]+\.[0-9]+/)).toBeVisible()
+ await expect(page.getByText('● Live',{exact:true})).toBeVisible({timeout:15000})
+})
