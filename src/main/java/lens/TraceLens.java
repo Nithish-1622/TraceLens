@@ -17,7 +17,7 @@ public class TraceLens {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
-        return http.csrf(c -> c.ignoringRequestMatchers("/v1/traces", "/api/compare", "/api/checkout"))
+        return http.csrf(c -> c.ignoringRequestMatchers("/v1/traces", "/api/compare", "/api/checkout", "/api/forecasts", "/api/forecasts/jobs/*/cancel"))
             .authorizeHttpRequests(a -> a.requestMatchers("/v1/traces").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(withDefaults()).build();
