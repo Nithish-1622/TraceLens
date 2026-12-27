@@ -61,7 +61,7 @@ function App() {
       if (p === 1) R(false);
     }, 32);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, trace || spans[0]?.trace]);
   async function checkout(timeout: boolean) {
     B(true);
     N("Sending request…");
@@ -380,11 +380,12 @@ function App() {
                   </select>
                   <button
                     onClick={() => {
+                      setArchive(path.slice().reverse());
                       T(current);
                       P(0);
                       R(true);
                     }}
-                    disabled={playing}
+                    aria-label="Replay"
                   >
                     <RotateCcw />
                     Replay
@@ -408,6 +409,7 @@ function App() {
                     value={progress}
                     onChange={(e) => {
                       R(false);
+                      setArchive(path.slice().reverse());
                       T(current);
                       P(+e.target.value);
                     }}
