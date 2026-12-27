@@ -47,4 +47,11 @@ class NetworkTest {
         // Mean waiting time rho*S/(2*(1-rho)) at rho=.5 and S=10 ms.
         assertEquals(5,result.resources().getFirst().meanWait(),.6);
     }
+    @Test void cancel() {
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(java.util.concurrent.CancellationException.class,
+                ()->new Network(new Scenario(RouteTest.pair(),Workload.FIXED,10,100,1,0,0)).run());
+        } finally { Thread.interrupted(); }
+    }
 }
