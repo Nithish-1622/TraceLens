@@ -69,3 +69,13 @@ test('search worker plans and prepare an evidence-backed fork',async({page})=>{
  await page.getByText('Prepare experiment').first().click()
  await expect(page.getByRole('heading',{name:'Candidate model'})).toBeVisible()
 })
+test('load a declared topology and inspect the candidate preview',async({page})=>{
+ await page.goto(process.env.BASE_URL||'http://localhost:8080')
+ await page.getByRole('button',{name:'Network studio'}).click()
+ await page.getByText('Import or export architecture').click()
+ await page.getByLabel('Open JSON').setInputFiles('../integrations/checkout.json')
+ await page.getByText('Load reviewed graph').click()
+ await page.getByText('Candidate preview · 3 stations').click()
+ await page.getByRole('button',{name:'catalog',exact:true}).click()
+ await expect(page.getByText(/catalog · DATABASE/)).toBeVisible()
+})
