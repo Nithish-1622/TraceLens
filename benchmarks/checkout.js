@@ -33,3 +33,9 @@ export function setup(){
  }
  throw Error('No forecast')
 }
+export function handleSummary(data){
+ const observed=data.metrics['http_req_duration{name:checkout}'].values['p(95)']
+ const predicted=data.setup_data.p95
+ const report={predicted,observed,absoluteMs:Math.abs(observed-predicted),relativePercent:100*Math.abs(observed-predicted)/observed,checks:data.metrics.checks.values,iterations:data.metrics.iterations.values.count,dropped:data.metrics.dropped_iterations.values.count}
+ return {stdout:JSON.stringify(report,null,2)+'\n','target/validation.json':JSON.stringify(report)}
+}
