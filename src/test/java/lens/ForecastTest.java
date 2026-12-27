@@ -23,4 +23,16 @@ class ForecastTest {
         var result=new Network.Result(0,1,0,0,0,0,List.of(),List.of());
         assertFalse(new Objective(100,100,100).passes(result));
     }
+    @Test void completed() {
+        var s=new Scenario(RouteTest.pair(),Workload.FIXED,10,10,1,0,1);
+        try(var queue=new JobQueue()){
+            var job=queue.submit(new Sweep(s,s.route(),new Objective(30,0,90),List.of(10),2),r->7L);
+            org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(3),()->{
+                while(!job.view().get("state").equals("Complete"))Thread.sleep(1);
+            });
+            job.cancel();
+            assertEquals(7L,job.view().get("version"));
+            assertEquals("Complete",job.view().get("state"));
+        }
+    }
 }
