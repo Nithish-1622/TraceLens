@@ -14,4 +14,9 @@ class ForecastTest {
         assertEquals(100,progress.getLast());
         assertTrue(r.points().getFirst().low()<r.points().getFirst().high());
     }
+    @Test void limits() {
+        var scenario=new Scenario(RouteTest.pair(),Workload.CLOSED,50,500,1,0,17);
+        for(int repeats:new int[]{1,3,11})assertThrows(IllegalArgumentException.class,()->
+            new Sweep(scenario,scenario.route(),new Objective(100,1,95),List.of(50,100),repeats));
+    }
 }
