@@ -65,3 +65,6 @@ if(m.visits>=100&&m.utilization<.15&&n.workers>1&&m.refused===0)return {id:'Idle
 rules.push((n,m,r)=>{
 if((n.kind==='QUEUE'||n.kind==='WORKER')&&m.peakQueue>5&&n.workers<128)return {id:'Consumer',problem:'Consumer backlog',evidence:m.peakQueue+' queued at peak',experiment:'Add one consumer',cost:'More downstream concurrency',assumption:'Ordering permits concurrent consumption',verify:'Reduce peak depth and waiting time',delta:{workers:n.workers+1}}
 })
+rules.push((n,m,r)=>{
+if(n.meanMs>=50&&n.demand!=='EMPIRICAL'&&m.meanWait>0)return {id:'Latency',problem:'Slow service under contention',evidence:n.meanMs+' ms assumed demand',experiment:'Test a 20% demand reduction',cost:'Optimization engineering time',assumption:'The service has reducible work',verify:'Verify against independent measurements',delta:{meanMs:n.meanMs*.8}}
+})
