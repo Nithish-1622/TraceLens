@@ -62,3 +62,6 @@ if(n.errorPercent>0&&r.links.filter(l=>l.endsWith('>'+n.name)).length>1)return {
 rules.push((n,m,r)=>{
 if(m.visits>=100&&m.utilization<.15&&n.workers>1&&m.refused===0)return {id:'Idle',problem:'Potential excess capacity',evidence:m.visits+' visits below 15% utilization',experiment:'Remove one worker',cost:'Less burst headroom',assumption:'Demand remains in the sampled range',verify:'All tested objectives still pass',delta:{workers:n.workers-1}}
 })
+rules.push((n,m,r)=>{
+if((n.kind==='QUEUE'||n.kind==='WORKER')&&m.peakQueue>5&&n.workers<128)return {id:'Consumer',problem:'Consumer backlog',evidence:m.peakQueue+' queued at peak',experiment:'Add one consumer',cost:'More downstream concurrency',assumption:'Ordering permits concurrent consumption',verify:'Reduce peak depth and waiting time',delta:{workers:n.workers+1}}
+})
