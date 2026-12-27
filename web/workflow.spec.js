@@ -25,6 +25,9 @@ test("checkout, discovery, failure, replay and experiment", async ({
   await expect(page.getByText(/Possible origin · payments/)).toBeVisible({
     timeout: 20000,
   });
+  await page.getByText(/Investigation ·/).click();
+  await expect(page.getByText("Ranked hypotheses")).toBeVisible();
+  await page.getByText(/Investigation ·/).click();
   await click("Replay");
   await page.locator(".node").filter({ hasText: "payments" }).click();
   await expect(page.getByRole("heading", { name: "payments" })).toBeVisible();
