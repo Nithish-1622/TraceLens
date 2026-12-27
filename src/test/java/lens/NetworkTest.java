@@ -23,4 +23,12 @@ class NetworkTest {
         assertEquals(0,r.resources().getLast().visits());
         assertEquals(1,r.p95());
     }
+    @Test void backpressure() {
+        var node=new Station("a",Station.Kind.SERVICE,Station.Source.SIMULATED,1,10,0,Demand.FIXED,List.of(),0,100);
+        var model=new Route(List.of(node),List.of(),"a");
+        var r=new Network(new Scenario(model,Workload.BURST,10,10,1,0,1)).run();
+        assertEquals(9,r.rejected());
+        assertEquals(1,r.failed());
+        assertEquals(0,r.completed());
+    }
 }
