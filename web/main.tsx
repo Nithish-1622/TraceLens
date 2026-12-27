@@ -1,3 +1,4 @@
+import { subscribe } from "./live";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -28,26 +29,8 @@ function App() {
     [busy, B] = useState(false),
     [progress, P] = useState(1),
     [playing, R] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    async function refresh() {
-      try {
-        const data = await api("spans");
-        if (alive) {
-          set(data);
-          E("");
-        }
-      } catch (e) {
-        if (alive) E(String(e));
-      }
-    }
-    refresh();
-    const timer = setInterval(refresh, 3000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, []);
+  const [status, setStatus] = useState("Connecting");
+  useEffect(() => subscribe(set, E, setStatus), []);
   useEffect(() => {
     if (!playing) return;
     const start = performance.now();
@@ -110,7 +93,7 @@ function App() {
           </button>
         </nav>
         <small className={error ? "bad" : "good"}>
-          ● {error ? "Disconnected" : "Live · 3s"}
+          ● {error ? "Disconnected" : status}
         </small>
       </header>
       <main>
