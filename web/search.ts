@@ -25,3 +25,24 @@ export function alternatives(s: Sweep, name: string) {
     },
   }));
 }
+import type { Forecast } from "./result.ts";
+export type Option = { workers: number; saved: Forecast };
+export function rank(options: Option[]) {
+  return options
+    .map((o) => {
+      const points = o.saved.report.points.filter(
+        (p) => p.model === "Candidate",
+      );
+      return {
+        ...o,
+        passes: points.length > 0 && points.every((p) => p.passes),
+        worst: Math.max(...points.map((p) => p.high)),
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.passes) - Number(a.passes) ||
+        a.workers - b.workers ||
+        a.worst - b.worst,
+    );
+}
