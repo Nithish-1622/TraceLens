@@ -10,3 +10,7 @@ The tested local workflow covers Java 21, PostgreSQL 16, four OpenTelemetry-inst
 ## Open work
 
 This build models a selected service with a database and cache. Graph snapshots preserve context but do not drive a full distributed simulation. The demo uses synthetic HTTP services and does not run real payment processing, Redis or an application datastore. Polling, finite history, name-based identity and simple layout limit scalability. Error origins are hypotheses. Dedicated incident storage, WebSocket delivery, calibrated prediction, advanced architecture advice, distributed execution, optional AI, project isolation, SSO, and formal performance and accessibility baselines remain open. No production deployment has been validated.
+
+## 0.2 release candidate
+
+The Windows runner verified native Java processes, PostgreSQL and Chromium in GitHub Actions run 52152205126. WebSocket notifications now supplement polling. Incident history is reconstructed from indexed span data. Unit tests cover baseline leakage, warm-up, incomplete evidence and failure propagation. Investigation is heuristic and limited to retained samples.
