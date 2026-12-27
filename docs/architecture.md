@@ -37,3 +37,9 @@ Each model permits 1–128 workers and connections, 1–10,000 ms demand and 0�
 ## Decisions
 
 A Java 21 modular monolith and PostgreSQL keep operation local. Direct JDBC handles batches and immutable JSON snapshots. Flyway owns schema changes. React and Three.js load the WebGL scene on demand. Polling and a shared graph projection keep replay independent of a persistent connection. The current renderer targets small graphs. Large graphs need aggregation, layout workers and rendering budgets.
+
+## Incident investigation
+
+The same-origin authenticated /events WebSocket coalesces changes into spans.changed.v1 notifications at 500 ms intervals. The UI refreshes on connection, retries with 1–30 second backoff, polls every three seconds during outages and reconciles every 30 seconds while online. GET /api/incidents lists the latest 100 failing trace IDs. GET /api/traces/{id} fetches up to 1,500 retained spans for replay.
+
+The live history supplies earlier, other-trace samples per service. After five samples, an error or latency above the median plus max(1 ms, 3 × 1.4826 × MAD) is anomalous. Three consecutive anomalies count as sustained. EWMA uses alpha 0.2. Scores give four points for no observed failing child, one per distinct failing upstream service capped at three, and two for unusually high latency. Missing direct parents subtract two points and reverse timestamp order subtracts one. These heuristics are not probabilities. Archive retention follows span retention.
