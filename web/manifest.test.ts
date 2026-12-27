@@ -30,3 +30,11 @@ test('replica counts are not inferred worker capacity',()=>{
  assert.deepEqual(r.route.links,[])
  }
 })
+test('Jaeger reconstruction resolves references independent of span order',()=>{
+const data=[{processes:{a:{serviceName:'api'},b:{serviceName:'db'}},spans:[
+{traceID:'t',spanID:'2',processID:'b',references:[{refType:'CHILD_OF',spanID:'1',traceID:'t'}]},
+{traceID:'t',spanID:'1',processID:'a'}]}]
+assert.deepEqual(manifest(JSON.stringify({data})).route.links,['api>db'])
+data[0].spans[0].references![0].traceID='foreign'
+assert.deepEqual(manifest(JSON.stringify({data})).route.links,[])
+})
