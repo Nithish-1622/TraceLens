@@ -34,7 +34,7 @@ function Initialize-TraceConfig {
         New-Item .env -ItemType File -Value ($lines -join "`n") | Out-Null
     }
     foreach ($line in Get-Content .env) {
-        if ($line -match '^(LENS_PASSWORD|DB_PASSWORD|INGEST_TOKEN|PORT|DB_URL|DB_USER|LENS_PROJECT|LENS_ENV)=(.+)$') {
+        if ($line -match '^(LENS_PASSWORD|DB_PASSWORD|INGEST_TOKEN|PORT|DB_URL|DB_USER|LENS_PROJECT|LENS_ENV|VIEWER_PASSWORD)=(.+)$') {
             Set-Item "Env:$($Matches[1])" $Matches[2]
         }
     }
