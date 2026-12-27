@@ -14,3 +14,7 @@ This build models a selected service with a database and cache. Graph snapshots 
 ## 0.2 release candidate
 
 The Windows runner verified native Java processes, PostgreSQL and Chromium in GitHub Actions run 52152205126. WebSocket notifications now supplement polling. Incident history is reconstructed from indexed span data. Unit tests cover baseline leakage, warm-up, incomplete evidence and failure propagation. Investigation is heuristic and limited to retained samples.
+
+## 0.3 release candidate
+
+Network studio now executes bounded serial DAG workloads independently of the original single-service simulator. Verified locally with 19 Java tests, 6 TypeScript tests, 2 Chromium workflows and separate k6 trials documented under benchmarks. Simulation playback is bounded. The arrival profiles do not cover arbitrary trace mixes or parallel fork/join semantics.
