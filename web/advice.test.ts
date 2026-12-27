@@ -28,3 +28,11 @@ test("silent for unvisited resources", () => {
   r.report.candidate.resources[0].visits = 0;
   assert.deepEqual(findings(r), []);
 });
+test('Saturation applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ 
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Saturation')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
+ assert.deepEqual(r.specification,original)
+})
