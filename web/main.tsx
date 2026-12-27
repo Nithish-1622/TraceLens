@@ -21,6 +21,8 @@ const Scene = lazy(() => import("./Scene"));
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const fmt = (v: number) => v.toFixed(1) + " ms";
 function App() {
+  const [workspace,W]=useState<{project:string,environment:string,version:string}>()
+  useEffect(()=>{api("workspace").then(W).catch(e=>E(String(e)))},[])
   const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
@@ -154,7 +156,7 @@ function App() {
           <>
             <div className="top">
               <div>
-                <small>WORKSPACE / CHECKOUT</small>
+                <small>{workspace ? workspace.project+" / "+workspace.environment+" · v"+workspace.version : "Workspace"}</small>
                 <h1>Service topology</h1>
               </div>
               <div className="actions">
