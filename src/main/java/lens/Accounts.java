@@ -10,7 +10,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Configuration
 class Accounts {
-    @Bean
+    @Bean("traceLensUsers")
     InMemoryUserDetailsManager accounts(@Value("${LENS_PASSWORD}") String password,
             @Value("${VIEWER_PASSWORD:}") String viewer) {
         var users=new InMemoryUserDetailsManager();
