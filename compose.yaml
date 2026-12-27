@@ -11,7 +11,7 @@ services:
   app:
     image: eclipse-temurin:21-jre-alpine
     command: ["java","-Xmx512m","-jar","/app.jar"]
-    volumes: ["./target/tracelens-0.1.0.jar:/app.jar:ro"]
+    volumes: ["./target/tracelens.jar:/app.jar:ro"]
     ports: ["127.0.0.1:${PORT:-8080}:8080"]
     depends_on:
       db:

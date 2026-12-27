@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+./version.sh
 (cd web && npm ci && npm test && npm run build)
 ${MVN:-./mvnw} clean verify
 mkdir -p target/demo

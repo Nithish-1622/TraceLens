@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [pre-production, main]
+    tags: ["v*"]
 permissions:
   contents: read
 jobs:
@@ -30,3 +31,16 @@ jobs:
           export LENS_PASSWORD=$(openssl rand -hex 24)
           docker compose up -d
           ./smoke.sh
+      - name: Archive verified version
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracelens-${{ github.ref_name }}
+          path: |
+            target/tracelens.jar
+            target/demo/
+            compose.yaml
+            demo/start.sh
+            README.md
+            CHANGELOG.md
+            VERSION

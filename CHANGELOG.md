@@ -1,0 +1,7 @@
+# TraceLens releases
+
+Versioned candidates use annotated vMAJOR.MINOR.PATCH-rc.N tags on verified pre-production commits. Stable versions require reviewed promotion to main. Never move a published tag. Run ./version.sh VERSION before cutting a candidate, record changes here, run verification and push the annotated tag. CI checks agreement between the tag, Maven, npm and VERSION and archives tested packages.
+
+## 0.1.0-rc.1
+
+Retrospective baseline at 919b8d4. Service discovery, trace replay and seeded capacity comparison. The original package manifests predate synchronized versioning.
