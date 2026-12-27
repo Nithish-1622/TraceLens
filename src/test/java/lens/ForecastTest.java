@@ -19,4 +19,8 @@ class ForecastTest {
         for(int repeats:new int[]{1,3,11})assertThrows(IllegalArgumentException.class,()->
             new Sweep(scenario,scenario.route(),new Objective(100,1,95),List.of(50,100),repeats));
     }
+    @Test void empty() {
+        var result=new Network.Result(0,1,0,0,0,0,List.of(),List.of());
+        assertFalse(new Objective(100,100,100).passes(result));
+    }
 }
