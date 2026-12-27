@@ -19,6 +19,7 @@ public class TraceLens {
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.csrf(c -> c.ignoringRequestMatchers("/v1/traces", "/api/compare", "/api/checkout", "/api/forecasts", "/api/forecasts/jobs/*/cancel"))
             .authorizeHttpRequests(a -> a.requestMatchers("/v1/traces").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/**").hasRole("OPERATOR")
                 .anyRequest().authenticated())
             .httpBasic(withDefaults()).build();
     }
