@@ -30,12 +30,23 @@ function App() {
     [busy, B] = useState(false),
     [progress, P] = useState(1),
     [playing, R] = useState(false);
-  const [archive,setArchive]=useState<Span[]>([])
- const [incidents,setIncidents]=useState<{trace:string,nanos:string,affected:number}[]>([])
- async function openIncident(id:string){
- try{const data=await api("traces/"+id);if(!data.length) throw Error("Trace expired");setArchive(data);T(id);P(0);R(true)}catch(e){N(String(e))}
- }
- const [status, setStatus] = useState("Connecting");
+  const [archive, setArchive] = useState<Span[]>([]);
+  const [incidents, setIncidents] = useState<
+    { trace: string; nanos: string; affected: number }[]
+  >([]);
+  async function openIncident(id: string) {
+    try {
+      const data = await api("traces/" + id);
+      if (!data.length) throw Error("Trace expired");
+      setArchive(data);
+      T(id);
+      P(0);
+      R(true);
+    } catch (e) {
+      N(String(e));
+    }
+  }
+  const [status, setStatus] = useState("Connecting");
   useEffect(() => subscribe(set, E, setStatus), []);
   useEffect(() => {
     if (!playing) return;
@@ -63,7 +74,11 @@ function App() {
       B(false);
     }
   }
-  const visible=archive.length&&trace===archive[0].trace?[...archive,...spans.filter(s=>s.trace!==trace)]:spans; const ids = [...new Set(visible.map((s) => s.trace))];
+  const visible =
+    archive.length && trace === archive[0].trace
+      ? [...archive, ...spans.filter((s) => s.trace !== trace)]
+      : spans;
+  const ids = [...new Set(visible.map((s) => s.trace))];
   const current = ids.includes(trace) ? trace : ids[0];
   const path = visible.filter((s) => s.trace === current).reverse();
   const graph = topology(trace && current === trace ? path : spans);
@@ -132,9 +147,28 @@ function App() {
                 </button>
               </div>
             </div>
-            <details onToggle={e=>{if(e.currentTarget.open) api("incidents").then(setIncidents).catch(e=>N(String(e)))}}><summary>Incident archive · last 7 days</summary>
- <div className="history">{!incidents.length&&<p>No retained failures</p>}{incidents.map(i=><button key={i.trace} onClick={()=>openIncident(i.trace)}>{new Date(Number(BigInt(i.nanos)/1000000n)).toLocaleString()} · {i.affected} affected · {i.trace.slice(0,8)}</button>)}</div></details>
- {notice && <p role="status">{notice}</p>}
+            <details
+              onToggle={(e) => {
+                if (e.currentTarget.open)
+                  api("incidents")
+                    .then(setIncidents)
+                    .catch((e) => N(String(e)));
+              }}
+            >
+              <summary>Incident archive · last 7 days</summary>
+              <div className="history">
+                {!incidents.length && <p>No retained failures</p>}
+                {incidents.map((i) => (
+                  <button key={i.trace} onClick={() => openIncident(i.trace)}>
+                    {new Date(
+                      Number(BigInt(i.nanos) / 1000000n),
+                    ).toLocaleString()}{" "}
+                    · {i.affected} affected · {i.trace.slice(0, 8)}
+                  </button>
+                ))}
+              </div>
+            </details>
+            {notice && <p role="status">{notice}</p>}
             <div className="layout">
               <article className="map">
                 <div className="toolbar">
@@ -314,7 +348,8 @@ function App() {
                     Replay
                   </button>
                 </div>
-                <Evidence path={path} history={spans} choose={choose}/> {suspect && (
+                <Evidence path={path} history={spans} choose={choose} />{" "}
+                {suspect && (
                   <p className="bad">
                     Possible origin · {suspect.service} reported an error in{" "}
                     {fmt(suspect.ms)} with no failing child in this trace.
