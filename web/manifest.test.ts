@@ -21,3 +21,12 @@ test("reject untrusted metadata", () => {
   assert.throws(() => manifest(fixture.replaceAll("store", "<script>")));
   assert.throws(() => manifest(fixture.replace("basket", "store")));
 });
+test('replica counts are not inferred worker capacity',()=>{
+ for(const format of ['docker','kubernetes']){
+ const r=manifest(JSON.stringify({format,services:[{name:'api',replicas:20,generation:3}]}))
+ assert.equal(r.metadata[0].replicas,20)
+ assert.equal(r.metadata[0].generation,3)
+ assert.equal(r.route.nodes[0].workers,2)
+ assert.deepEqual(r.route.links,[])
+ }
+})
