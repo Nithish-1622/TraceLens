@@ -56,3 +56,6 @@ if(n.kind==='CACHE'&&n.hitPercent<70)return {id:'Cache',problem:'Low modeled cac
 rules.push((n,m,r)=>{
 if(m.refused>0&&n.queue<20000)return {id:'Refusal',problem:'Requests rejected',evidence:m.refused+' rejected at admission',experiment:'Add ten queue slots',cost:'Longer tail latency under load',assumption:'Bursts are temporary',verify:'Compare loss and P95 together',delta:{queue:Math.min(20000,n.queue+10)}}
 })
+rules.push((n,m,r)=>{
+if(n.errorPercent>0&&r.links.filter(l=>l.endsWith('>'+n.name)).length>1)return {id:'Shared',problem:'Shared dependency at risk',evidence:n.errorPercent+'% failure assumption, multiple callers',experiment:'Test halving failure rate',cost:'Redundancy may cost more',assumption:'Failures are independent',verify:'Check terminal failures and added load',delta:{errorPercent:Math.floor(n.errorPercent/2)}}
+})
