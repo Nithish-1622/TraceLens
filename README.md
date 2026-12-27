@@ -4,7 +4,39 @@ Visualize the architecture. Understand the execution. Simulate the future.
 
 TraceLens is a local, single-operator engineering workspace. It reconstructs calls from OpenTelemetry spans and compares capacity assumptions with a Java discrete-event simulator. This is a pre-production build.
 
-## Run locally
+## Windows 11 quick start
+
+Install PowerShell 7.4+, Git for Windows, Node.js 24, a JDK 21 with JAVA_HOME configured, and PostgreSQL 16 or later. Use a dedicated empty database owned by a local login. The native path runs on Windows without Docker or WSL.
+
+```powershell
+git clone --branch pre-production https://github.com/Nithish-1622/TraceLens.git
+Set-Location TraceLens
+pwsh -File .\TraceLens.ps1 Build
+```
+
+Create a file named .env in the project folder. Replace these example settings with your local PostgreSQL credentials and two different long random secrets. Keep .env private. The PostgreSQL service must be running.
+
+```ini
+DB_URL=jdbc:postgresql://127.0.0.1:5432/tracelens
+DB_USER=tracelens
+DB_PASSWORD=replace-with-database-password
+LENS_PASSWORD=replace-with-operator-password
+INGEST_TOKEN=replace-with-random-hex-token
+```
+
+```powershell
+pwsh -File .\TraceLens.ps1 Start
+pwsh -File .\TraceLens.ps1 Test
+pwsh -File .\TraceLens.ps1 Stop
+```
+
+After Start, visit http://127.0.0.1:8080 and sign in as operator with LENS_PASSWORD. Leave it running while working. Test exercises the demo and saves experiments. Stop shuts down only the Java processes launched by this script. Logs are under target. Reserve ports 19001 through 19004 for the demo.
+
+### Optional Docker Desktop setup on Windows
+
+With Docker Desktop running in Linux container mode, use a fresh checkout and run `pwsh -File .\TraceLens.ps1 Compose`. This builds the app and generates .env if absent. Use the same Test command, then `pwsh -File .\TraceLens.ps1 Down` to stop containers. Keep the database password unchanged across restarts.
+
+### Alternate POSIX setup
 
 Use Linux with JDK 21, Node 24, npm, curl, sha256sum, Docker and Compose v2. The initial build needs Maven Central and npm access. Run at the repository root.
 
