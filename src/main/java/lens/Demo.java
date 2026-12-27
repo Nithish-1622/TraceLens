@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 class Demo {
     private final HttpClient client = HttpClient.newHttpClient();
-    @Value("${DEMO_URL:http://localhost:9001}") String gateway;
+    @Value("${DEMO_URL:http://localhost:19001}") String gateway;
 
     @PostMapping(value="/api/checkout", consumes="application/json")
     Map<String,Integer> checkout(@RequestBody Scenario scenario) throws Exception {
