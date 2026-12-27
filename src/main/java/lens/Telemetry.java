@@ -68,6 +68,7 @@ class Telemetry {
     @Scheduled(fixedDelay=3600000)
     void expire() {
         db.update("delete from span where received < now() - interval '7 days'");
+        db.update("delete from trace_window where last_seen < now() - interval '7 days'");
     }
 
     @GetMapping("/api/incidents")
@@ -89,7 +90,7 @@ class Telemetry {
     @GetMapping("/api/spans")
     List<Map<String,Object>> spans() {
         return db.queryForList("""
-            with latest as (select trace,max(received) last_seen from span group by trace
+            with latest as (select trace,last_seen from trace_window
               order by last_seen desc,trace limit 50)
             select trace,id,parent,service,started::text as nanos,ms,failed
             from span join latest using(trace) order by started desc limit 1500
