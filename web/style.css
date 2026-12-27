@@ -336,3 +336,9 @@ summary {
     flex-shrink: 0;
   }
 }
+fieldset { border:0; margin:0; padding:0; min-width:0 }
+textarea { width:100%; resize:vertical; background:#101319; color:#dae2ff; border:1px solid #363c49; border-radius:6px; padding:10px }
+meter {accent-color:#90a4ff}
+table{font-variant-numeric:tabular-nums}
+article{overflow-x:auto}
+@media(max-width:1100px){.columns{grid-template-columns:1fr}header{flex-wrap:wrap}}
