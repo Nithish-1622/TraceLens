@@ -59,3 +59,6 @@ if(m.refused>0&&n.queue<20000)return {id:'Refusal',problem:'Requests rejected',e
 rules.push((n,m,r)=>{
 if(n.errorPercent>0&&r.links.filter(l=>l.endsWith('>'+n.name)).length>1)return {id:'Shared',problem:'Shared dependency at risk',evidence:n.errorPercent+'% failure assumption, multiple callers',experiment:'Test halving failure rate',cost:'Redundancy may cost more',assumption:'Failures are independent',verify:'Check terminal failures and added load',delta:{errorPercent:Math.floor(n.errorPercent/2)}}
 })
+rules.push((n,m,r)=>{
+if(m.visits>=100&&m.utilization<.15&&n.workers>1&&m.refused===0)return {id:'Idle',problem:'Potential excess capacity',evidence:m.visits+' visits below 15% utilization',experiment:'Remove one worker',cost:'Less burst headroom',assumption:'Demand remains in the sampled range',verify:'All tested objectives still pass',delta:{workers:n.workers-1}}
+})
