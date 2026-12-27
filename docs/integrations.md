@@ -18,3 +18,16 @@ $env:OTEL_LOGS_EXPORTER='none'
 - Other SDKs — export traces to the same endpoint with stable service names and propagate W3C trace context on outbound requests.
 
 Send a test transaction, inspect the observed services and verify missing parent counts. Keep the original application configuration available for rollback. Local examples assume compatible SDKs. Do not export private application data without a review of captured attributes.
+
+## Offline topology import
+
+Under Network studio open Import or export architecture. Upload integrations/checkout.json or a JSON object using format tracelens, an entry service name, a services array of name, kind, workers and meanMs, and a links array of from>to strings. The supported kinds are GATEWAY, SERVICE, DATABASE, CACHE, QUEUE, WORKER and EXTERNAL. Only service names and calls are retained from Jaeger JSON exports. The browser rejects files over 1 MiB. Inspect all service names before saving experiments.
+
+For inventory exports select only a project or namespace you control.
+
+```powershell
+.\integrations\Export-Docker.ps1 -Project shop | Set-Content shop.json
+.\integrations\Export-Kubernetes.ps1 -Namespace staging | Set-Content staging.json
+```
+
+These optional commands use the active Docker or kubectl context. They omit secrets, environment variables and raw deployment specs. Ready replicas and deployment generation appear alongside current live service coverage. Counts do not set worker capacity. Choose Merge matching live calls or enter edges by hand. Name matches are tentative. Generation metadata alone cannot establish that a deployment caused an error. The import file remains local until a derived graph is submitted.
