@@ -54,3 +54,39 @@ export function station(name: string): Station {
     errorPercent: 0,
   };
 }
+export function fixture(): Route {
+  return {
+    entry: "gateway",
+    nodes: [
+      { ...station("gateway"), kind: "GATEWAY" },
+      station("orders"),
+      { ...station("cache"), kind: "CACHE", hitPercent: 40 },
+      { ...station("database"), kind: "DATABASE", meanMs: 25 },
+    ],
+    links: ["gateway>orders", "orders>cache", "cache>database"],
+  };
+}
+export function scenario(route: Route): Sweep {
+  return {
+    base: {
+      route,
+      count: 500,
+      rate: 50,
+      workload: "POISSON",
+      users: 20,
+      thinkMs: 100,
+      seed: 42,
+    },
+    candidate: {
+      ...route,
+      nodes: route.nodes.map((n) => ({
+        ...n,
+        workers: Math.min(128, n.workers + 1),
+        source: "SIMULATED",
+      })),
+    },
+    objective: { p95Ms: 250, errorPercent: 1, utilizationPercent: 90 },
+    rates: [25, 50, 100],
+    repeats: 3,
+  };
+}
