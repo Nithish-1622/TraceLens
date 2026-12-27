@@ -22,6 +22,7 @@ function integer(x: unknown, min: number, max: number) {
 export function manifest(text: string): Inventory {
   if (text.length > 1048576) throw Error("File exceeds 1 MiB");
   const data = record(JSON.parse(text));
+  if(Array.isArray(data.data))return jaeger(data.data)
   if(data.format==="docker"||data.format==="kubernetes"){
     if(!Array.isArray(data.services)||data.services.length>32)throw Error("Invalid inventory")
     const metadata=data.services.map(s=>{
@@ -75,4 +76,34 @@ export function manifest(text: string): Inventory {
     return l;
   });
   return { source: data.format, metadata: [], route: { nodes, entry, links } };
+}
+
+function jaeger(traces:unknown[]):Inventory {
+ const names=new Set<string>(),links=new Set<string>()
+ let count=0
+ for(const trace of traces){
+ const t=record(trace),services=record(t.processes)
+ if(!Array.isArray(t.spans))throw Error('Missing trace spans')
+ const owners=new Map<string,string>()
+ for(const item of t.spans){
+ const s=record(item)
+ if(++count>2000||typeof s.spanID!=='string'||typeof s.processID!=='string'||owners.has(s.spanID))throw Error('Invalid trace span')
+ const name=validName(record(services[s.processID]).serviceName)
+ owners.set(s.spanID,name);names.add(name)
+ }
+ for(const item of t.spans){
+ const s=record(item)
+ const to=owners.get(String(s.spanID))
+ if(Array.isArray(s.references))for(const ref of s.references){
+ const r=record(ref)
+ if(r.refType!=='CHILD_OF'||r.traceID!==s.traceID)continue
+ const from=owners.get(String(r.spanID))
+ if(from&&to&&from!==to)links.add(from+'>'+to)
+ }
+ }
+ }
+ const entry=[...names].find(n=>![...links].some(l=>l.endsWith('>'+n)))
+ const {route}=manifest(JSON.stringify({format:'tracelens',entry,services:[...names].map(name=>({name})),links:[...links]}))
+ route.nodes.forEach(n=>n.source='OBSERVED')
+ return {source:'Jaeger',route,metadata:[]}
 }
