@@ -1,3 +1,5 @@
+import Advice from "./Advice";
+import Search from "./Search";
 import { useState } from "react";
 import { fixture, scenario, type Route } from "./model";
 import { calibrate } from "./calibration";
@@ -206,6 +208,8 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
       {saved && (
         <div key={saved.id}>
           <Capacity saved={saved} />
+          <Advice saved={saved} apply={change}/>
+          <Search saved={saved} restore={id=>open(id).then(s=>change(s.specification)).catch(fail)}/>
           <ResourceReport title="Baseline" r={saved.report.baseline} />
           <ResourceReport title="Candidate" r={saved.report.candidate} />
         </div>
