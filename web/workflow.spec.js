@@ -45,3 +45,16 @@ test("checkout, discovery, failure, replay and experiment", async ({
   await click("Compare & save");
   await expect(page.getByText(/Parent version #/)).toBeVisible();
 });
+test("forecast, inspect and restore an immutable version", async ({page})=>{
+ await page.goto(process.env.BASE_URL||'http://localhost:8080')
+ await page.getByRole('button',{name:'Network studio'}).click()
+ await page.getByRole('button',{name:'Run network sweep'}).click()
+ await expect(page.getByText(/Capacity envelope/)).toBeVisible({timeout:15000})
+ await expect(page.getByText(/highest tested passing rate/)).toHaveCount(2)
+ await page.getByText('Play events').first().click()
+ await expect(page.getByText('Pause')).toBeVisible()
+ await page.reload()
+ await page.getByRole('button',{name:'Network studio'}).click()
+ await page.locator('.history button').first().click()
+ await expect(page.getByText(/Capacity envelope/)).toBeVisible()
+})
