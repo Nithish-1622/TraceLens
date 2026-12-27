@@ -27,7 +27,10 @@ type Result = {
   databaseUtil: number;
 };
 type Snapshot = { id: number; data: string };
-export default function Studio({ service }: { service: string }) {
+type Architecture = { service: string; nodes: string[]; links: string[] };
+export default function Studio(observed: Architecture) {
+  const [architecture, setArchitecture] = useState(observed);
+  const { service, nodes, links } = architecture;
   const [base, B] = useState(initial),
     [branch, C] = useState({ ...initial, replicas: 2 }),
     [load, L] = useState(workload),
@@ -81,6 +84,9 @@ export default function Studio({ service }: { service: string }) {
         candidate: branch,
         ...load,
         service,
+        nodes,
+        links,
+        parent: selected?.id,
       });
       S(s);
       H([s, ...history].slice(0, 50));
@@ -106,6 +112,24 @@ export default function Studio({ service }: { service: string }) {
         Hypothetical capacity model for {service}. Poisson arrivals, fixed
         service times, FIFO queues. Inputs are manual estimates.
       </p>
+      <details>
+        <summary>
+          Architecture · {nodes.length} services · {links.length} links{" "}
+          {selected ? " · branching from #" + selected.id : ""}
+        </summary>
+        <p>{nodes.join(" · ")}</p>
+        {links.map((link) => (
+          <div key={link}>{link.replace(">", " → ")}</div>
+        ))}
+        <button
+          onClick={() => {
+            setArchitecture(observed);
+            S(undefined);
+          }}
+        >
+          Use current topology
+        </button>
+      </details>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -145,9 +169,16 @@ export default function Studio({ service }: { service: string }) {
             className={selected?.id === h.id ? "on" : ""}
             onClick={() => {
               S(h);
-              const { baseline, candidate, service, ...params } = JSON.parse(
-                h.data,
-              ).input;
+              const {
+                baseline,
+                candidate,
+                service,
+                nodes = [],
+                links = [],
+                parent,
+                ...params
+              } = JSON.parse(h.data).input;
+              setArchitecture({ service, nodes, links });
               B(baseline);
               C(candidate);
               L(params);
@@ -163,6 +194,12 @@ export default function Studio({ service }: { service: string }) {
             Saved run #{selected?.id} · {snapshot.input.service} · seed{" "}
             {snapshot.input.seed}
           </h3>
+          {snapshot.input.parent && (
+            <p>Parent version #{snapshot.input.parent}</p>
+          )}
+          <button onClick={() => B(snapshot.input.candidate)}>
+            Use candidate as baseline
+          </button>
           <table>
             <thead>
               <tr>

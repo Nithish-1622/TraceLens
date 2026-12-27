@@ -116,7 +116,11 @@ function App() {
       <main>
         {error && <p role="alert">{error}</p>}
         {studio ? (
-          <Studio key={node?.name} service={node?.name ?? "service"} />
+          <Studio
+            service={node?.name ?? "service"}
+            nodes={graph.nodes.map((n) => n.name)}
+            links={graph.edges.map((e) => e.from + ">" + e.to)}
+          />
         ) : (
           <>
             <div className="top">
