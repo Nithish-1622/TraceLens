@@ -13,3 +13,7 @@ Native Windows lifecycle, Windows CI, authenticated change events with polling r
 ## 0.3.0-rc.1
 
 Bounded network simulation, event playback, resource inspection, asynchronous cancellable jobs, empirical demand fitting, workload sweeps, explicit objectives, paired seeds, immutable forecasts and Windows k6 validation.
+
+## 0.4.0-rc.1
+
+Eight evidence-based architecture rules, reversible candidate edits, bounded resource search, persisted alternatives and explicit optimization trade-offs. Includes Windows runner files in the archive.
