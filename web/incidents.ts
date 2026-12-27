@@ -18,3 +18,24 @@ export function baseline(history:Span[],sample:Span,window:number){
  errorRate:previous.filter(s=>s.failed).length/Math.max(count,1),
  state:count<5?'Warming up':abnormal(sample)?prior>=2?'Sustained':'Anomaly':prior>=2?'Recovered':'Normal'}
 }
+export function investigate(path:Span[],history:Span[],window:number){
+ const byId=new Map(path.map(s=>[s.id,s]))
+ const affected=new Set(path.filter(s=>s.failed).map(s=>s.service))
+ const missing=path.filter(s=>s.parent&&!byId.has(s.parent)).length
+ const candidates=path.filter(s=>s.failed).map(s=>{
+ const observed=baseline(history,s,window)
+ const children=path.filter(c=>c.parent===s.id)
+ const contrary=children.filter(c=>c.failed)
+ const upstream=new Set<string>(),seen=new Set([s.id])
+ let p=byId.get(s.parent)
+ while(p&&!seen.has(p.id)){
+ seen.add(p.id)
+ if(p.failed&&p.service!==s.service)upstream.add(p.service)
+ p=byId.get(p.parent)
+ }
+ const late=children.some(c=>BigInt(c.nanos)<BigInt(s.nanos))
+ const score=(contrary.length?0:4)+Math.min(3,upstream.size)+(observed.count>=5&&s.ms>observed.limit?2:0)-(late?1:0)-(s.parent&&!byId.has(s.parent)?2:0)
+ return {s,observed,contrary,late,upstream:[...upstream],score}
+ }).sort((a,b)=>b.score-a.score||Number(BigInt(a.s.nanos)-BigInt(b.s.nanos)))
+ return {missing,affected:[...affected],candidates}
+}
