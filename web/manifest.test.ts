@@ -13,3 +13,11 @@ test("fixture declares a valid service chain", () => {
     manifest(fixture.replace("store>basket", "store>orphan")),
   );
 });
+test("reject untrusted metadata", () => {
+  const raw = JSON.parse(fixture);
+  raw.services[0].token = "drop-me";
+  assert.ok(!JSON.stringify(manifest(JSON.stringify(raw))).includes("drop-me"));
+  assert.throws(() => manifest(" ".repeat(1048577)));
+  assert.throws(() => manifest(fixture.replaceAll("store", "<script>")));
+  assert.throws(() => manifest(fixture.replace("basket", "store")));
+});
