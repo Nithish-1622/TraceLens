@@ -76,3 +76,11 @@ test('Idle applies only to an isolated candidate',()=>{
  assert.equal(fork(r.specification,f).candidate.nodes[0].workers,2)
  assert.deepEqual(r.specification,original)
 })
+test('Consumer applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ n.kind='QUEUE';m.peakQueue=10
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Consumer')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].workers,4)
+ assert.deepEqual(r.specification,original)
+})
