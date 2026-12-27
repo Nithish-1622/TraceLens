@@ -44,6 +44,11 @@ jobs:
             README.md
             CHANGELOG.md
             VERSION
+            TraceLens.ps1
+            docs/
+            benchmarks/
+            web/workflow.spec.js
+            web/package*.json
   windows-native:
     runs-on: windows-latest
     timeout-minutes: 25
