@@ -22,3 +22,7 @@ Network studio now executes bounded serial DAG workloads independently of the or
 ## 0.4 release candidate
 
 All 17 browser-domain tests and 19 Java tests passed. Three Chromium scenarios verified the local Compose distribution, including comparison across five worker plans and preparing a recommendation. No production deployment actions are exposed.
+
+## 0.5 release candidate
+
+Verified 23 TypeScript tests, 19 Java tests and four Compose browser scenarios, including import and preview. The adapters accept offline extracts. Live Kubernetes access, a running external Collector and third-party application SDKs were not exercised.
