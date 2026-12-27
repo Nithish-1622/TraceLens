@@ -22,6 +22,17 @@ function integer(x: unknown, min: number, max: number) {
 export function manifest(text: string): Inventory {
   if (text.length > 1048576) throw Error("File exceeds 1 MiB");
   const data = record(JSON.parse(text));
+  if(data.format==="docker"||data.format==="kubernetes"){
+    if(!Array.isArray(data.services)||data.services.length>32)throw Error("Invalid inventory")
+    const metadata=data.services.map(s=>{
+      const raw=record(s)
+      return {name:validName(raw.name),replicas:integer(raw.replicas,0,100000),
+        generation:raw.generation===undefined?undefined:integer(raw.generation,0,Number.MAX_SAFE_INTEGER)}
+    })
+    const {route}=manifest(JSON.stringify({format:"tracelens",services:metadata}))
+    route.nodes.forEach(n=>n.source="OBSERVED")
+    return {source:data.format,metadata,route}
+  }
   if (data.format !== "tracelens") throw Error("Unsupported format");
   if (
     !Array.isArray(data.services) ||
