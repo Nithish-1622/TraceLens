@@ -53,3 +53,6 @@ if(n.kind==='DATABASE'&&m.meanWait>1&&n.workers<128)return {id:'Pool',problem:'D
 rules.push((n,m,r)=>{
 if(n.kind==='CACHE'&&n.hitPercent<70)return {id:'Cache',problem:'Low modeled cache coverage',evidence:n.hitPercent+'% assumed hits',experiment:'Increase modeled hits by 10 points',cost:'Freshness and invalidation complexity',assumption:'Reusable keys exist',verify:'Check lower downstream traffic and P95',delta:{hitPercent:n.hitPercent+10}}
 })
+rules.push((n,m,r)=>{
+if(m.refused>0&&n.queue<20000)return {id:'Refusal',problem:'Requests rejected',evidence:m.refused+' rejected at admission',experiment:'Add ten queue slots',cost:'Longer tail latency under load',assumption:'Bursts are temporary',verify:'Compare loss and P95 together',delta:{queue:Math.min(20000,n.queue+10)}}
+})
