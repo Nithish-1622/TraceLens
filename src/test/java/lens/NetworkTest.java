@@ -31,4 +31,14 @@ class NetworkTest {
         assertEquals(1,r.failed());
         assertEquals(0,r.completed());
     }
+    @Test void profiles() {
+        for(var profile:Workload.values()) for(int seed=0;seed<10;seed++){
+            var scenario=new Scenario(RouteTest.pair(),profile,500,1000,15,5,seed);
+            var r=new Network(scenario).run();
+            assertEquals(r,new Network(scenario).run());
+            assertTrue(r.resources().stream().allMatch(w->w.utilization()<=1.0000001));
+            assertEquals(1000,r.completed()+r.failed()+r.rejected());
+            assertTrue(r.frames().size()<=250);
+        }
+    }
 }
