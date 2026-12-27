@@ -1,0 +1,7 @@
+# Network simulation
+
+Open Network studio for a declared checkout fixture or fit demand to the latest telemetry window. Fitting subtracts the union of child intervals clipped to each successful parent span. Up to 500 samples per service supply an empirical distribution after five observations. With fewer observations the model uses the sample mean, or 10 ms when empty. Missing child spans and client overhead bias this approximation. Worker counts and queue capacities require manual verification.
+
+Edit the baseline and fork a candidate. All stations must be reachable from one entry. The engine visits each node once in topological order, processing sibling calls serially. Cycles are rejected. Shared resources are visited once. A cache hit terminates the remaining path. This abstraction omits fork/join concurrency and caller blocking. Each station has finite parallel workers and a bounded FIFO. Zero queue slots means immediate refusal when all workers are busy. Failures consume service time. Admission and demand are independent across requests.
+
+For mean m, uniform service times span 0.5m to 1.5m. Log-normal demand has log standard deviation 0.5 with a mean correction. Exponential demand uses inverse CDF sampling. Arrival options are fixed, Poisson, ten-at-once bursts, a request-index ramp from 10% to 100%, and closed users who wait a fixed think time after each terminal outcome. Ties release resources before new arrivals. Random draws use request and station indices plus a run seed. Matching station order is important for paired experiments.
