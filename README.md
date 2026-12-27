@@ -84,3 +84,7 @@ Use phase branches and focused conventional commits. Integrate verified commits 
 ## Network experiments
 
 Use [Network studio](docs/network.md) to edit a dependency graph, fit demand, introduce resource failures, sweep workloads and compare versions. Follow the [Windows validation guide](benchmarks/README.md) to compare the demo model with a separate k6 run.
+
+## Integrations
+
+See [Connecting applications from Windows](docs/integrations.md) for the optional Collector, Java, Python and Node.js instructions, offline Docker and Kubernetes metadata exports and JSON imports. Load [the sample manifest](integrations/checkout.json) into Network studio to inspect a branch without application telemetry.
