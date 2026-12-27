@@ -21,7 +21,7 @@ const Scene = lazy(() => import("./Scene"));
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const fmt = (v: number) => v.toFixed(1) + " ms";
 function App() {
-  const [network,setNetwork]=useState(false)
+  const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
     [trace, T] = useState(""),
@@ -106,15 +106,35 @@ function App() {
           TraceLens
         </strong>
         <nav>
-          <button className={!network && !studio ? "on" : ""} onClick={() => {setNetwork(false); S(false)}}>
+          <button
+            className={!network && !studio ? "on" : ""}
+            onClick={() => {
+              setNetwork(false);
+              S(false);
+            }}
+          >
             <Workflow />
             Architecture
           </button>
-          <button className={studio ? "on" : ""} onClick={() => {setNetwork(false); S(true)}}>
+          <button
+            className={studio ? "on" : ""}
+            onClick={() => {
+              setNetwork(false);
+              S(true);
+            }}
+          >
             <FlaskConical />
             Simulation Studio
           </button>
-          <button className={network?"on":""} onClick={()=>{S(false);setNetwork(true)}}>Network studio</button>
+          <button
+            className={network ? "on" : ""}
+            onClick={() => {
+              S(false);
+              setNetwork(true);
+            }}
+          >
+            Network studio
+          </button>
         </nav>
         <small className={error ? "bad" : "good"}>
           ● {error ? "Disconnected" : status}
@@ -122,7 +142,9 @@ function App() {
       </header>
       <main>
         {error && <p role="alert">{error}</p>}
-        {network ? <NetworkStudio spans={spans}/> : studio ? (
+        {network ? (
+          <NetworkStudio spans={spans} />
+        ) : studio ? (
           <Studio
             service={node?.name ?? "service"}
             nodes={graph.nodes.map((n) => n.name)}
@@ -305,7 +327,12 @@ function App() {
                       <p>No upstream spans</p>
                     )}
                     <hr />
-                    <button onClick={() => {setNetwork(false); S(true)}}>
+                    <button
+                      onClick={() => {
+                        setNetwork(false);
+                        S(true);
+                      }}
+                    >
                       <FlaskConical />
                       Model capacity
                     </button>
