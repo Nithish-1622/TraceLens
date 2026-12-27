@@ -2,7 +2,7 @@ name: Verify TraceLens
 on:
   pull_request:
   push:
-    branches: [pre-production, main, platform/windows]
+    branches: [pre-production, main, phase/release-hardening]
     tags: ["v*"]
 permissions:
   contents: read
@@ -49,6 +49,7 @@ jobs:
             docs/
             benchmarks/
             integrations/
+            ops/
             web/workflow.spec.js
             web/package*.json
   windows-native:
@@ -83,6 +84,11 @@ jobs:
             @("DB_PASSWORD=$secret","LENS_PASSWORD=$([guid]::NewGuid())","INGEST_TOKEN=$([guid]::NewGuid())") | Set-Content .env
             pwsh -File ./TraceLens.ps1 Start
             pwsh -File ./TraceLens.ps1 Test
+            $env:PATH="$bin;$env:PATH"
+            $env:PGPASSWORD=$secret
+            $archive="$env:RUNNER_TEMP\lens.dump"
+            ./ops/Backup.ps1 -Database postgres -Port 55432 -Destination $archive
+            ./ops/Restore-Test.ps1 -Archive $archive -Port 55432
           } finally {
             ./TraceLens.ps1 Stop
             & "$bin\pg_ctl.exe" -D $data -m fast stop
