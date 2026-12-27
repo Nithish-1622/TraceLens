@@ -52,3 +52,11 @@ test('Cache applies only to an isolated candidate',()=>{
  assert.equal(fork(r.specification,f).candidate.nodes[0].hitPercent,40)
  assert.deepEqual(r.specification,original)
 })
+test('Refusal applies only to an isolated candidate',()=>{
+ const r=record(),n=r.specification.candidate.nodes[0],m=r.report.candidate.resources[0]
+ m.refused=2
+ const original=structuredClone(r.specification)
+ const f=findings(r).find(x=>x.id==='Refusal')!
+ assert.equal(fork(r.specification,f).candidate.nodes[0].queue,60)
+ assert.deepEqual(r.specification,original)
+})
