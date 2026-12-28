@@ -11,7 +11,7 @@
 [![Java](https://img.shields.io/badge/Java-21-b45309)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
 
-[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.1.0-rc.4) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.1.0) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 [Ticket booking walkthrough and Windows setup](docs/tickets.md) · [Try the synthetic ticket demo](https://tracelens.nithish16.me/?workspace&tickets)
 </div>
@@ -39,7 +39,7 @@ Open the [product tour](https://tracelens-nithish.vercel.app/) to compare sample
 Use the [prebuilt ZIP](docs/distribution.md) or build from source with Windows PowerShell 5.1 or PowerShell 7, JDK 21, Node.js 24, Git, and PostgreSQL 16+. Docker Desktop is optional.
 
 ```powershell
-git clone --branch pre-production https://github.com/Nithish-1622/TraceLens.git
+git clone --branch main https://github.com/Nithish-1622/TraceLens.git
 Set-Location TraceLens
 powershell.exe -NoProfile -File .\TraceLens.ps1 Build
 ```

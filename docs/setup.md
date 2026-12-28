@@ -3,7 +3,7 @@
 Install Windows PowerShell 5.1 or PowerShell 7, Git for Windows, Node.js 24, a JDK 21 with JAVA_HOME configured, and PostgreSQL 16 or later. Use a dedicated empty database owned by a local login. The native path runs on Windows without Docker or WSL.
 
 ```powershell
-git clone --branch pre-production https://github.com/Nithish-1622/TraceLens.git
+git clone --branch main https://github.com/Nithish-1622/TraceLens.git
 Set-Location TraceLens
 powershell.exe -NoProfile -File .\TraceLens.ps1 Build
 ```

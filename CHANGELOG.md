@@ -61,3 +61,7 @@ Both the main launcher and ticket companion support Windows PowerShell 5.1. Init
 ## 1.1.0-rc.4
 
 Add native Kafka startup for Windows, live booking database and broker metrics, reversible delivery holds and replay updates for late spans. See [ticket monitoring](docs/tickets.md).
+
+## 1.1.0
+
+Stable release of the Windows ticket sandbox and monitoring workspace. Run native Kafka with Windows PowerShell 5.1, follow a booking through payment and confirmation, inspect delivery backlog and replay late spans. The [ticket guide](docs/tickets.md) covers local setup and the synthetic web preview.

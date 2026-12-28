@@ -4,8 +4,8 @@ The GitHub prerelease links to a compiled Actions artifact. Sign in and download
 
 ```powershell
 # Adjust the filename if you downloaded the Actions artifact.
-Get-FileHash .\TraceLens-Windows-v1.1.0-rc.4.zip
-Expand-Archive .\TraceLens-Windows-v1.1.0-rc.4.zip -DestinationPath .\TraceLens
+Get-FileHash .\TraceLens-Windows-v1.1.0.zip
+Expand-Archive .\TraceLens-Windows-v1.1.0.zip -DestinationPath .\TraceLens
 Set-Location TraceLens
 ```
 
@@ -13,4 +13,4 @@ Install Java 21 on PATH, Windows PowerShell 5.1 or PowerShell 7 and PostgreSQL. 
 
 To run the optional browser tests, install Node 24 and run `npm.cmd ci --prefix web` before Test. Tests generate requests and records. Only run them against an isolated demonstration database.
 
-The checksum detects download corruption. It does not replace trusted distribution or publisher signing. The package is unsigned and intended for pre-production evaluation.
+The checksum detects download corruption. It does not replace trusted distribution or publisher signing. The package is unsigned and intended for local use.
