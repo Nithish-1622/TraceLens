@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="web/public/tracelens.png" width="104" alt="TraceLens lens and branching trace" />
+
 # TraceLens
 
 **Explore service dependencies, replay failures, and test capacity changes before deployment.**

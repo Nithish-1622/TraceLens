@@ -114,7 +114,7 @@ function App() {
     <>
       <header>
         <strong>
-          <Boxes size={26} />
+          <img width="42" height="42" src="/tracelens.png" alt="" />
           TraceLens
         </strong>
         <nav>
