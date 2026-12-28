@@ -29,7 +29,7 @@ export async function api(path: string, body?: unknown): Promise<any> {
     return {
       project: "Checkout demo",
       environment: "Preview",
-      version: "1.1.0-rc.1",
+      version: "1.1.0-rc.2",
     };
   if (path === "spans") return recent();
   if(path.startsWith("tickets/"))return ticket(path.split("/")[1]);
