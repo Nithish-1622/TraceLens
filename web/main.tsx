@@ -1,3 +1,4 @@
+import Tickets from "./Tickets";
 import TraceLinks from "./TraceLinks";
 import Connect from "./Connect";
 import Inspect from "./Inspect";
@@ -61,7 +62,10 @@ function App() {
     [camera, K] = useState("Orbit"),
     [reset, Z] = useState(0);
   const [network, setNetwork] = useState(false);
-  const [spans, set] = useState<Span[]>([]),
+  const [tickets, showTickets] = useState(
+    new URLSearchParams(location.search).has("tickets"),
+  );
+  const [allSpans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
     [trace, T] = useState(""),
     [mode, M] = useState(gl && innerWidth > 900 ? "3D" : "Map"),
@@ -81,6 +85,7 @@ function App() {
       const data = await api("traces/" + id);
       if (!data.length) throw Error("Trace expired");
       setArchive(data);
+      showTickets(data.some((s: Span) => s.service === "cdn-edge"));
       T(id);
       P(0);
       restart((t) => t + 1);
@@ -89,6 +94,12 @@ function App() {
       N(String(e));
     }
   }
+  const spans = useMemo(() => {
+    const ticketIds = new Set(
+      allSpans.filter((s) => s.service === "cdn-edge").map((s) => s.trace),
+    );
+    return allSpans.filter((s) => ticketIds.has(s.trace) === tickets);
+  }, [tickets, allSpans]);
   const [status, setStatus] = useState("Connecting");
   useEffect(() => subscribe(set, E, setStatus), []);
   useEffect(() => {
@@ -214,7 +225,7 @@ function App() {
             onClick={() => show("connect")}
           >
             {workspace
-              ? workspace.project +
+              ? (tickets ? "Ticket booking" : workspace.project) +
                 " / " +
                 workspace.environment +
                 " · v" +
@@ -349,20 +360,49 @@ function App() {
                   <h1>Service topology</h1>
                 </div>
                 <div className="actions">
-                  <button disabled={busy} onClick={() => checkout(true)}>
-                    <TriangleAlert color="#e8b35c" />
-                    Payment timeout
-                  </button>
                   <button
-                    disabled={busy}
-                    className="primary"
-                    onClick={() => checkout(false)}
+                    onClick={() => {
+                      showTickets(!tickets);
+                      T("");
+                      choose("");
+                      setArchive([]);
+                      R(false);
+                      P(1);
+                    }}
                   >
-                    <Play />
-                    Run checkout
+                    {tickets ? "Back to checkout" : "Ticket booking"}
                   </button>
+                  {!tickets && (
+                    <>
+                      <button disabled={busy} onClick={() => checkout(true)}>
+                        <TriangleAlert color="#e8b35c" />
+                        Payment timeout
+                      </button>
+                      <button
+                        disabled={busy}
+                        className="primary"
+                        onClick={() => checkout(false)}
+                      >
+                        <Play />
+                        Run checkout
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
+              {tickets && (
+                <Tickets
+                  spans={spans}
+                  demo={demo}
+                  follow={(id) => {
+                    T(id);
+                    choose("cdn-edge");
+                    P(0);
+                    restart((t) => t + 1);
+                    R(true);
+                  }}
+                />
+              )}
               {path.length > 0 && (
                 <section
                   className="metrics"
@@ -498,10 +538,19 @@ function App() {
                     <div className="empty">
                       <Boxes size={48} />
                       <h2>Discover your first service</h2>
-                      <p>Run checkout to capture a distributed trace.</p>
-                      <button onClick={() => checkout(false)} disabled={busy}>
-                        Send request
-                      </button>
+                      {tickets ? (
+                        <p>Book a ticket to capture a trace.</p>
+                      ) : (
+                        <>
+                          <p>Run checkout to capture a distributed trace.</p>
+                          <button
+                            onClick={() => checkout(false)}
+                            disabled={busy}
+                          >
+                            Send request
+                          </button>
+                        </>
+                      )}
                     </div>
                   ) : mode === "3D" && graph.nodes.length <= 48 ? (
                     <div className="scene">

@@ -1,4 +1,4 @@
-import { capture, incidents, recent } from "./preview-data";
+import { ticket, capture, incidents, recent } from "./preview-data";
 import { comparison, sweep } from "./preview-engine";
 import type { Forecast } from "./result";
 import type { Sweep } from "./model";
@@ -29,9 +29,10 @@ export async function api(path: string, body?: unknown): Promise<any> {
     return {
       project: "Checkout demo",
       environment: "Preview",
-      version: "1.0.0-rc.5",
+      version: "1.1.0-rc.1",
     };
   if (path === "spans") return recent();
+  if(path.startsWith("tickets/"))return ticket(path.split("/")[1]);
   if (path === "checkout")
     return capture((body as { timeout: boolean }).timeout);
   if (path === "incidents") return incidents();

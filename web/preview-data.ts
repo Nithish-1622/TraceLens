@@ -50,3 +50,95 @@ export function incidents() {
     return { trace, affected: path.length, nanos: path.at(-1)!.nanos };
   });
 }
+
+let cachedUntil = 0,
+  replica = 0,
+  arrivals: number[] = [];
+export function ticket(action: string): {
+  status: number;
+  note: string;
+  trace: string;
+} {
+  if (action === "burst") {
+    let result = ticket("book");
+    for (let i = 1; i < 6 && result.status !== 429; i++)
+      result = ticket("book");
+    return result;
+  }
+  const trace = crypto.randomUUID().replaceAll("-", "");
+  const rows: Span[] = [];
+  const now = Date.now();
+  function add(
+    service: string,
+    parent: string,
+    offset: number,
+    ms: number,
+    failed = false,
+    protocol = "http",
+  ) {
+    const id = (rows.length + 1).toString(16).padStart(16, "0");
+    rows.push({
+      trace,
+      id,
+      parent,
+      service,
+      nanos: String(BigInt(now + offset) * 1000000n),
+      ms,
+      failed,
+      protocol,
+    });
+    return id;
+  }
+  const finish = (status: number, note: string) => {
+    spans = [...rows.reverse(), ...spans].slice(0, 500);
+    sessionStorage.setItem(store, JSON.stringify(spans));
+    window.dispatchEvent(new Event("preview:trace"));
+    return { status, note, trace };
+  };
+  const browse = action === "catalog",
+    decline = action === "decline";
+  if (browse && cachedUntil > now) {
+    add("cdn-edge", "", 0, 2);
+    return finish(200, "Cache hit · Neon Nights");
+  }
+  arrivals = arrivals.filter((t) => now - t < 5000);
+  const limited = arrivals.length >= 4;
+  const root = add(
+    "cdn-edge",
+    "",
+    0,
+    limited ? 5 : browse ? 26 : 111,
+    limited || decline,
+  );
+  add("rate-limiter", root, 1, 2, limited, "local");
+  if (limited) return finish(429, "Retry after 5 seconds");
+  arrivals.push(now);
+  const lb = add("load-balancer", root, 4, browse ? 21 : 105, decline);
+  const api = add(
+    ++replica % 2 ? "booking-a" : "booking-b",
+    lb,
+    6,
+    browse ? 17 : 100,
+    decline,
+  );
+  if (browse) {
+    add("event-catalog", api, 7, 12, false, "sqlite");
+    cachedUntil = now + 30000;
+    return finish(200, "Neon Nights · cached for 30 seconds");
+  }
+  add("seat-inventory", api, 9, 5, false, "sqlite");
+  add("payment-sandbox", api, 16, 80, decline);
+  if (decline) return finish(402, "Card declined · seat released");
+  const seat = Number(sessionStorage.getItem("ticket-seat") || 0) + 1;
+  if (seat > 500) {
+    rows.slice(0, 5).forEach((s) => (s.failed = s.service !== "rate-limiter"));
+    rows.pop();
+    return finish(409, "Sold out");
+  }
+  sessionStorage.setItem("ticket-seat", String(seat));
+  const db = add("booking-db", api, 97, 6, false, "sqlite");
+  const kafka = add("kafka", db, 117, 8, false, "kafka");
+  const queue = add("message-queue", kafka, 132, 47, false, "fifo");
+  add("ticket-mailer", queue, 135, 40, false, "local");
+  return finish(201, "Seat " + seat + " reserved");
+}

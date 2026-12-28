@@ -51,7 +51,7 @@ function Device({
         lit
       />
       <Tile size={[1.6, 0.12, 1.43]} at={[0, -0.03, 0]} color="#354565" />
-      {name === "CACHE" ? (
+      {["CACHE", "rate-limiter"].includes(name) ? (
         <group>
           {[0, 1, 2, 3].map((i) => (
             <group key={i} position={[-0.48 + i * 0.32, 0.37, 0]}>
@@ -65,7 +65,7 @@ function Device({
             </group>
           ))}
         </group>
-      ) : name === "QUEUE" ? (
+      ) : ["QUEUE", "kafka", "message-queue"].includes(name) ? (
         <group>
           <Tile at={[0, 0.22, 0]} size={[1.5, 0.24, 0.76]} color="#425682" />
           {[-0.48, 0, 0.48].map((x) => (
@@ -77,7 +77,7 @@ function Device({
             />
           ))}
         </group>
-      ) : name === "WORKER" ? (
+      ) : ["WORKER", "ticket-mailer"].includes(name) ? (
         <group position={[0, 0.55, 0]}>
           <mesh>
             <torusGeometry args={[0.4, 0.11, 12, 32]} />
@@ -94,7 +94,7 @@ function Device({
           <octahedronGeometry args={[0.65]} />
           <meshStandardMaterial color="#d8a4ff" flatShading />
         </mesh>
-      ) : name === "gateway" ? (
+      ) : ["gateway", "cdn-edge", "load-balancer"].includes(name) ? (
         <group position={[0, 0.62, 0]}>
           <mesh>
             <sphereGeometry args={[0.58, 40, 28]} />
@@ -113,7 +113,7 @@ function Device({
             </mesh>
           ))}
         </group>
-      ) : name === "payments" ? (
+      ) : ["payments", "payment-sandbox"].includes(name) ? (
         <group position={[0, 0.56, 0]} rotation={[-0.32, 0, 0]}>
           <Tile size={[1.34, 0.88, 0.13]} color="#da8233" at={[0, 0, 0]} />
           <Tile
@@ -137,7 +137,12 @@ function Device({
       ) : (
         [0, 1, 2].map((i) => (
           <group key={i} position={[0, 0.2 + i * 0.32, 0]}>
-            {name === "inventory" ? (
+            {[
+              "inventory",
+              "booking-db",
+              "event-catalog",
+              "seat-inventory",
+            ].includes(name) ? (
               <>
                 <mesh>
                   <cylinderGeometry args={[0.61, 0.61, 0.28, 48]} />
