@@ -1,4 +1,4 @@
-import {changes} from "./twin"
+import { changes } from "./twin";
 import type { Forecast } from "./result";
 export default function Capacity({ saved }: { saved: Forecast }) {
   const {
@@ -9,14 +9,33 @@ export default function Capacity({ saved }: { saved: Forecast }) {
   return (
     <article>
       <h2>Capacity envelope · #{saved.id}</h2>
-      <p>{s.architecture?"Architecture #"+s.architecture+" · ":""}{s.base.execution?.mode??"Legacy model"} · {changes(s.base.route,s.candidate).join(" · ")||"Same station settings"}</p>
-      <p>First seed · candidate minus baseline · {saved.report.baseline.completed&&saved.report.candidate.completed?(saved.report.candidate.p95-saved.report.baseline.p95).toFixed(2)+" ms P95":"P95 unavailable"} · {(saved.report.candidate.throughput-saved.report.baseline.throughput).toFixed(2)} completed/s</p>
+      <p>
+        {s.architecture ? "Architecture #" + s.architecture + " · " : ""}
+        {s.base.execution?.mode ?? "Legacy model"} ·{" "}
+        {changes(s.base.route, s.candidate).join(" · ") ||
+          "Same station settings"}
+      </p>
+      <p>
+        First seed · candidate minus baseline ·{" "}
+        {saved.report.baseline.completed && saved.report.candidate.completed
+          ? (saved.report.candidate.p95 - saved.report.baseline.p95).toFixed(
+              2,
+            ) + " ms P95"
+          : "P95 unavailable"}{" "}
+        ·{" "}
+        {(
+          saved.report.candidate.throughput - saved.report.baseline.throughput
+        ).toFixed(2)}{" "}
+        completed/s
+      </p>
       <p>
         {saved.engine} · {s.repeats} paired seeds starting at {s.base.seed}. P95
         ≤ {s.objective.p95Ms} ms · errors ≤ {s.objective.errorPercent}% ·
         utilization ≤ {s.objective.utilizationPercent}%.
-        {s.objective.minimumThroughput!=null&&" Throughput ≥ "+s.objective.minimumThroughput+"/s."}
-        {s.objective.maximumQueue!=null&&" Queue ≤ "+s.objective.maximumQueue+" per replica."}
+        {s.objective.minimumThroughput != null &&
+          " Throughput ≥ " + s.objective.minimumThroughput + "/s."}
+        {s.objective.maximumQueue != null &&
+          " Queue ≤ " + s.objective.maximumQueue + " per replica."}
       </p>
       {!closed &&
         ["Baseline", "Candidate"].map((model) => {
@@ -57,7 +76,17 @@ export default function Capacity({ saved }: { saved: Forecast }) {
                 {p.completedRuns
                   ? p.low.toFixed(1) + " – " + p.high.toFixed(1)
                   : "No completions"}
-                <span className="capacitybar" style={{width:100*p.high/Math.max(1,...points.map(x=>x.high))+"%",background:p.high>s.objective.p95Ms?"#ef9479":"#94afff"}}/>
+                <span
+                  className="capacitybar"
+                  style={{
+                    width:
+                      (100 * p.high) /
+                        Math.max(1, ...points.map((x) => x.high)) +
+                      "%",
+                    background:
+                      p.high > s.objective.p95Ms ? "#ef9479" : "#94afff",
+                  }}
+                />
               </td>
               <td>{p.throughput.toFixed(1)}</td>
               <td>{p.error.toFixed(2)}%</td>

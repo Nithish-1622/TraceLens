@@ -29,13 +29,31 @@ export default function Inventory({
       format: "tracelens",
       entry: route.entry,
       links: route.links,
-      services: route.nodes.map(({ name, kind, workers, meanMs, replicas,queue,hitPercent,errorPercent,demand,samples }) => ({
-        replicas,queue,hitPercent,errorPercent,demand,samples,
-        name,
-        kind,
-        workers,
-        meanMs,
-      })),
+      services: route.nodes.map(
+        ({
+          name,
+          kind,
+          workers,
+          meanMs,
+          replicas,
+          queue,
+          hitPercent,
+          errorPercent,
+          demand,
+          samples,
+        }) => ({
+          replicas,
+          queue,
+          hitPercent,
+          errorPercent,
+          demand,
+          samples,
+          name,
+          kind,
+          workers,
+          meanMs,
+        }),
+      ),
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -51,8 +69,8 @@ export default function Inventory({
       <p>
         Review a TraceLens manifest, Docker or Kubernetes inventory, or Jaeger
         trace export locally. Importing replaces the draft. Worker settings
-        remain assumptions. Export includes candidate parameters and calibration samples. Review
-        the file before sharing.
+        remain assumptions. Export includes candidate parameters and calibration
+        samples. Review the file before sharing.
       </p>
       <label>
         Open JSON or YAML
