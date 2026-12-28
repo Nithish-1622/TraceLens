@@ -154,7 +154,7 @@ function App() {
       <div className={"desk "+(fold?"fold":"")}>
       <header>
         <button aria-label="Toggle navigation" onClick={()=>F(!fold)}><PanelLeft/></button>
-        <a className="wordmark" href="/"><img src="/tracelens.png" width="35" alt=""/>TraceLens</a>
+        <a aria-label="TraceLens home" className="wordmark" href="/"><img src="/tracelens.png" width="35" alt=""/>TraceLens</a>
         <button className="scope" title="Project and environment settings" onClick={()=>show("connect")}>{workspace?workspace.project+" / "+workspace.environment+" · v"+workspace.version:"Workspace"}</button>
         <div className="find"><Search size={16}/><input type="search" list="services" aria-label="Find service" placeholder="Find service" value={query} onChange={e=>{Q(e.target.value);if(graph.nodes.some(n=>n.name===e.target.value)){choose(e.target.value);show("map")}}}/><datalist id="services">{graph.nodes.map(n=><option key={n.name}>{n.name}</option>)}</datalist></div>
         <small className={error?"bad":"good"}>● {error?"Disconnected":status}</small>
