@@ -2,7 +2,7 @@ name: Verify TraceLens
 on:
   pull_request:
   push:
-    branches: [pre-production, main, phase/release-hardening]
+    branches: [pre-production, main, phase/release-hardening, phase/ticket-operations]
     tags: ["v*"]
 permissions:
   contents: read
@@ -79,6 +79,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - run: ./integrations/CheckScripts.ps1
       - name: Verify launcher and generated configuration
         shell: pwsh
@@ -107,6 +110,30 @@ jobs:
             if ($LASTEXITCODE) { throw 'Startup failed' }
             & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Test
             if ($LASTEXITCODE) { throw 'Tests failed' }
+            if ($env:TRACE_SHELL -eq 'powershell') {
+              $ticket = Start-Process powershell.exe -ArgumentList '-NoProfile -File demo/tickets/Start.ps1 -NativeKafka' -PassThru -NoNewWindow
+              try {
+                foreach ($i in 1..180) {
+                  if ($ticket.HasExited) { throw 'Ticket launcher exited' }
+                  Start-Sleep 1
+                  try {
+                    $client = [Net.Sockets.TcpClient]::new('127.0.0.1',19100)
+                    $client.Dispose()
+                    break
+                  } catch [Net.Sockets.SocketException] { continue }
+                }
+                $env:BASE_URL = 'http://127.0.0.1:8080'
+                $env:LENS_PASSWORD = ((Get-Content .env | Where-Object { $_ -like 'LENS_PASSWORD=*' }) -split '=',2)[1]
+                Start-Sleep 3
+                Push-Location web
+                try {
+                  npx.cmd playwright test tickets.spec.js
+                  if ($LASTEXITCODE) { throw 'Ticket browser test failed' }
+                } finally { Pop-Location }
+              } finally {
+                if (!$ticket.HasExited) { $ticket.Kill($true) }
+              }
+            }
             $env:PATH="$bin;$env:PATH"
             $env:PGPASSWORD=$secret
             $archive="$env:RUNNER_TEMP\lens.dump"
