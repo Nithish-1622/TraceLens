@@ -16,6 +16,8 @@ test("checkout, discovery, failure, replay and experiment", async ({
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await click("Run checkout");
   await expect(page.getByText(/Checkout · HTTP 200/)).toBeVisible({
     timeout: 12000,
@@ -35,6 +37,8 @@ test("checkout, discovery, failure, replay and experiment", async ({
     await click("3D");
     await expect(page.locator("canvas")).toBeVisible({ timeout: 20000 });
     await click("2D");
+    await expect(page.locator(".plot .node")).toHaveCount(4);
+    expect(errors).toEqual([]);
   }
   await click("Model capacity");
   await click("Compare & save");
