@@ -85,6 +85,7 @@ function App() {
       const data = await api("traces/" + id);
       if (!data.length) throw Error("Trace expired");
       setArchive(data);
+      showTickets(data.some((s: Span) => s.service === "cdn-edge"));
       T(id);
       P(0);
       restart((t) => t + 1);
@@ -224,7 +225,7 @@ function App() {
             onClick={() => show("connect")}
           >
             {workspace
-              ? workspace.project +
+              ? (tickets ? "Ticket booking" : workspace.project) +
                 " / " +
                 workspace.environment +
                 " · v" +
