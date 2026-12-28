@@ -1,8 +1,10 @@
-#requires -Version 7.3
+#requires -Version 5.1
 [CmdletBinding()]
 param([ValidateSet('Build','Start','Stop','Test','Compose','Down')][string]$Action='Start')
 $ErrorActionPreference='Stop'
-$PSNativeCommandUseErrorActionPreference=$true
+function Assert-TraceExit([string]$tool) {
+    if ($LASTEXITCODE -ne 0) { throw "$tool failed with exit code $LASTEXITCODE" }
+}
 Set-Location $PSScriptRoot
 function Invoke-TraceBuild {
     $version=(Get-Content VERSION -Raw).Trim()
@@ -13,22 +15,37 @@ function Invoke-TraceBuild {
     Push-Location web
     try {
         npm.cmd ci
+        Assert-TraceExit 'npm.cmd'
         npm.cmd test
+        Assert-TraceExit 'npm.cmd'
         npm.cmd run build
+        Assert-TraceExit 'npm.cmd'
     } finally { Pop-Location }
     & .\mvnw.cmd clean verify
+    Assert-TraceExit '.\mvnw.cmd'
     New-Item -ItemType Directory -Force target/demo | Out-Null
     javac --release 21 -d target/demo demo/Checkout.java
-    Invoke-WebRequest 'https://repo.maven.apache.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.15.0/opentelemetry-javaagent-2.15.0.jar' -OutFile target/demo/agent.jar
+    Assert-TraceExit 'javac'
+    $ProgressPreference = 'SilentlyContinue'
+    if ($PSVersionTable.PSEdition -eq 'Desktop') {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    }
+    Invoke-WebRequest -UseBasicParsing 'https://repo.maven.apache.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.15.0/opentelemetry-javaagent-2.15.0.jar' -OutFile target/demo/agent.jar
     if ((Get-FileHash target/demo/agent.jar).Hash -ne '7ecffb5fdda5d2e0fd0125abaffa218146a23dc2402d5c7b30cf5a2f2c3ff241') {
         Remove-Item target/demo/agent.jar
         throw 'Agent integrity check failed'
     }
 }
+function New-TraceSecret {
+    $buffer = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($buffer) } finally { $rng.Dispose() }
+    return [BitConverter]::ToString($buffer).Replace('-', '')
+}
 function Initialize-TraceConfig {
     if (!(Test-Path .env)) {
         $lines=foreach ($name in 'LENS_PASSWORD','INGEST_TOKEN','DB_PASSWORD') {
-            $secret=[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+            $secret=New-TraceSecret
             "$name=$secret"
         }
         New-Item .env -ItemType File -Value ($lines -join "`n") | Out-Null
@@ -59,7 +76,11 @@ function Stop-TraceJava {
     }
 }
 if ($Action -eq 'Stop') { Stop-TraceJava; return }
-if ($Action -eq 'Down') { docker compose down; return }
+if ($Action -eq 'Down') {
+    docker compose down
+    Assert-TraceExit 'docker'
+    return
+}
 if ($Action -in 'Build') {
     if (Test-Path .tracelens-pids) { throw 'Stop the running instance before rebuilding.' }
     Invoke-TraceBuild
@@ -70,12 +91,18 @@ if ($Action -eq 'Test') {
     Push-Location web
     try {
         npx.cmd playwright install chromium
+        Assert-TraceExit 'npx.cmd'
         npx.cmd playwright test workflow.spec.js
+        Assert-TraceExit 'npx.cmd'
     } finally { Pop-Location }
     return
 }
 if (!(Test-Path target/tracelens.jar)) { Invoke-TraceBuild }
-if ($Action -eq 'Compose') { docker compose up -d; return }
+if ($Action -eq 'Compose') {
+    docker compose up -d
+    Assert-TraceExit 'docker'
+    return
+}
 if (Test-Path .tracelens-pids) { throw 'Run Stop before restarting.' }
 if (!$env:DB_URL) { throw 'Set DB_URL, DB_USER and DB_PASSWORD for your local PostgreSQL database in .env, or run Compose.' }
 $env:SERVER_ADDRESS='127.0.0.1'
