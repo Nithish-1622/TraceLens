@@ -4,7 +4,7 @@
 body {
   color: #e8ebf0;
   font:
-    14px/1.5 Inter,
+    14px/1.5 "Google Sans",
     system-ui,
     sans-serif;
   color-scheme: dark;
@@ -368,3 +368,10 @@ article {
     flex-wrap: wrap;
   }
 }
+@font-face {
+  font-family: "Google Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/google-sans.woff2") format("woff2");
+}
+textarea, code, pre, kbd, output, select, input, button, option { font-family: inherit; }
