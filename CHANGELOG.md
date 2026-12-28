@@ -49,3 +49,7 @@ Fork live topology into an editable candidate. Save immutable snapshots, import 
 ## 1.1.0-rc.1
 
 Optional ticket booking sandbox with two booking processes, a cached catalog, throttling, Kafka, a notification queue and an isolated trace view. See [Windows setup and scope](docs/tickets.md).
+
+## 1.1.0-rc.2
+
+Count successful delivery by unique booking trace. A broker restart produced duplicate consumer spans for one mailbox row. The dashboard now respects the mailbox idempotency key.

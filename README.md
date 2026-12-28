@@ -11,7 +11,7 @@
 [![Java](https://img.shields.io/badge/Java-21-b45309)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
 
-[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.1.0-rc.1) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.1.0-rc.2) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 [Ticket booking walkthrough and Windows setup](docs/tickets.md) · [Try the synthetic ticket demo](https://tracelens.nithish16.me/?workspace&tickets)
 </div>
