@@ -38,3 +38,7 @@ A single application instance and database serve one project and environment. Ad
 ## 1.0.0-rc.3 visual refresh
 
 The TypeScript suite passed 23 tests and Maven verified 24 Java tests. Chromium passed five isolated preview workflows. Checked 1366px desktop and 390px phone layouts, the bundled Google Sans face and the 3D to 2D transition. Replaced detached HTML label roots after reproducing a missing service during replay. WebGL2 is optional. The 3D module is loaded separately and is about 1 MB before compression. The preview uses tab-local synthetic data.
+
+## 1.0.0-rc.4 product tour
+
+The production frontend built and 23 TypeScript tests passed. Six browser workflows passed against the isolated preview, including the mobile tour with reduced motion. Checked widths of 320, 390, 1024 and 1440 pixels. The illustrated timings are fixed examples, separate from observed workspace data.
