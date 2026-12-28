@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, Line, RoundedBox } from "@react-three/drei";
-import { useRef } from "react";
+import { OrbitControls, Line, RoundedBox } from "@react-three/drei";
+import { useLayoutEffect, useRef } from "react";
 import { Mesh, Vector3 } from "three";
 import { topology } from "./graph";
 import { profile } from "./service";
@@ -149,9 +149,34 @@ function Packet({ start, end }: { start: Vector3; end: Vector3 }) {
     </mesh>
   );
 }
+function Labels({
+  items,
+}: {
+  items: {
+    point: Vector3;
+    name: string;
+    buttons: Map<string, HTMLButtonElement>;
+  }[];
+}) {
+  useFrame(({ camera, size }) => {
+    for (const { buttons, point, name } of items) {
+      const label = buttons.get(name);
+      if (!label) continue;
+      const projected = point.clone().project(camera);
+      label.style.left = ((1 + projected.x) * size.width) / 2 + "px";
+      label.style.top = ((1 - projected.y) * size.height) / 2 + "px";
+    }
+  });
+  return null;
+}
 function Fit() {
   const { width, height } = useThree((s) => s.size);
   const zoom = Math.min(width / 11, height / 6.1);
+  const camera = useThree((s) => s.camera);
+  useLayoutEffect(() => {
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+  }, [camera, zoom]);
   return (
     <OrbitControls
       enablePan={false}
@@ -176,74 +201,85 @@ export default function Scene({
     const n = graph.nodes.find((n) => n.name === name)!;
     return new Vector3((n.x - 50) / 10, 0, (n.y - 50) / 8);
   };
+  const buttons = useRef(new Map<string, HTMLButtonElement>()).current;
   return (
-    <Canvas
-      orthographic
-      frameloop="demand"
-      camera={{ position: [2, 9, 12], zoom: 55 }}
-      onCreated={({ camera, size }) => {
-        camera.zoom = Math.min(size.width / 11, size.height / 6.1);
-        camera.updateProjectionMatrix();
-      }}
-      dpr={[1, 1.5]}
-    >
-      <hemisphereLight intensity={1.85} groundColor="#7786be" />
-      <directionalLight position={[-4, 7, 4]} intensity={3} />
-      <directionalLight position={[3, 3, -5]} intensity={4} color="#91c8ff" />
-      <gridHelper
-        args={[44, 44, "#273956", "#1c2b46"]}
-        position={[0, -0.33, 0]}
-      />
-      {graph.edges.map((e) => {
-        const a = point(e.from),
-          b = point(e.to),
-          running = active.includes(e.to);
-        return (
-          <group key={e.from + ">" + e.to}>
-            <Line
-              points={[a, b]}
-              color={running ? "#52deaf" : "#8092df"}
-              lineWidth={2.5}
-            />
-            {running &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches && (
-                <Packet start={a} end={b} />
-              )}
-          </group>
-        );
-      })}
-      {graph.nodes.map((n) => (
-        <group
-          key={n.name}
-          position={point(n.name)}
-          onClick={(e) => {
-            e.stopPropagation();
-            choose(n.name);
-          }}
-        >
-          <Device
-            name={n.name}
-            selected={n.name === selected}
-            active={active.includes(n.name)}
-          />
-          <Html center position={[0, -0.42, 1]} zIndexRange={[10, 1]}>
-            <button
-              className={"node tag " + (selected === n.name ? "on" : "")}
-              onClick={() => choose(n.name)}
-            >
-              <i
-                style={{
-                  background: n.samples.some((s) => s.failed)
-                    ? "#ff828e"
-                    : profile(n.name).color,
-                }}
+    <>
+      <Canvas
+        orthographic
+        frameloop="demand"
+        camera={{ position: [2, 9, 12], zoom: 55 }}
+        dpr={[1, 1.5]}
+      >
+        <hemisphereLight intensity={1.85} groundColor="#7786be" />
+        <directionalLight position={[-4, 7, 4]} intensity={3} />
+        <directionalLight position={[3, 3, -5]} intensity={4} color="#91c8ff" />
+        <gridHelper
+          args={[44, 44, "#273956", "#1c2b46"]}
+          position={[0, -0.33, 0]}
+        />
+        {graph.edges.map((e) => {
+          const a = point(e.from),
+            b = point(e.to),
+            running = active.includes(e.to);
+          return (
+            <group key={e.from + ">" + e.to}>
+              <Line
+                points={[a, b]}
+                color={running ? "#52deaf" : "#8092df"}
+                lineWidth={2.5}
               />
-              {n.name}
-            </button>
-          </Html>
-        </group>
+              {running &&
+                !matchMedia("(prefers-reduced-motion: reduce)").matches && (
+                  <Packet start={a} end={b} />
+                )}
+            </group>
+          );
+        })}
+        {graph.nodes.map((n) => (
+          <group
+            key={n.name}
+            position={point(n.name)}
+            onClick={(e) => {
+              e.stopPropagation();
+              choose(n.name);
+            }}
+          >
+            <Device
+              name={n.name}
+              selected={n.name === selected}
+              active={active.includes(n.name)}
+            />
+          </group>
+        ))}
+        <Fit />
+        <Labels
+          items={graph.nodes.map((n) => ({
+            buttons,
+            name: n.name,
+            point: point(n.name).add(new Vector3(0, -0.38, 0.93)),
+          }))}
+        />
+      </Canvas>
+      {graph.nodes.map((n) => (
+        <button
+          key={n.name}
+          ref={(el) => {
+            if (el) buttons.set(n.name, el);
+            else buttons.delete(n.name);
+          }}
+          className={"node tag " + (selected === n.name ? "on" : "")}
+          onClick={() => choose(n.name)}
+        >
+          <i
+            style={{
+              background: n.samples.some((s) => s.failed)
+                ? "#ff828e"
+                : profile(n.name).color,
+            }}
+          />
+          {n.name}
+        </button>
       ))}
-      <Fit />
-    </Canvas>
+    </>
   );
 }

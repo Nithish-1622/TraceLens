@@ -243,7 +243,7 @@ input[type="range"] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-i {
+.row i {
   position: absolute;
   height: 100%;
   min-width: 2px;
@@ -567,8 +567,8 @@ summary {
     0 8px 22px #05091970;
 }
 .node.tag {
-  position: static;
-  transform: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
   width: max-content;
   max-width: 145px;
   padding: 5px 11px;
