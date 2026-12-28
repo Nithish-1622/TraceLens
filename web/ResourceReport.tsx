@@ -1,10 +1,13 @@
+import type { Route } from "./model";
 import type { Result } from "./result";
 import Playback from "./Playback";
 export default function ResourceReport({
   r,
   title,
+  route,
 }: {
   r: Result;
+  route: Route;
   title: string;
 }) {
   return (
@@ -13,6 +16,26 @@ export default function ResourceReport({
       <p>
         {r.completed} completed · {r.rejected} rejected · {r.failed} failed
       </p>
+      <p>
+        {r.completed
+          ? ["p50", "p95", "p99"]
+              .map(
+                (k) =>
+                  k.toUpperCase() +
+                  " " +
+                  (r[k as "p50" | "p95" | "p99"]?.toFixed(2) ?? "—") +
+                  " ms",
+              )
+              .join(" · ")
+          : "No successful responses"}{" "}
+        · {r.throughput.toFixed(2)} completed/s
+      </p>
+      {r.timeouts !== undefined && (
+        <p>
+          {r.timeouts} deadline failures (included in failed) ·{" "}
+          {r.deliveryFailures} background delivery failures
+        </p>
+      )}
       <table>
         <thead>
           <tr>
@@ -42,7 +65,7 @@ export default function ResourceReport({
           ))}
         </tbody>
       </table>
-      <Playback frames={r.frames} />
+      <Playback route={route} frames={r.frames} />
     </article>
   );
 }

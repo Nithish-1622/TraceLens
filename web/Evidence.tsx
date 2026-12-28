@@ -23,7 +23,7 @@ export default function Evidence({
         {report.missing} missing parents
       </summary>
       <p>
-        Observed trace {path[0].trace} ·{" "}
+        Trace {path[0].trace} ·{" "}
         {new Date(Number(BigInt(path[0].nanos) / 1000000n)).toLocaleString()}
       </p>
       <label>
@@ -38,9 +38,9 @@ export default function Evidence({
         </select>
       </label>
       <p>
-        Only earlier spans from the demo window are used. Sampling coverage is
-        unknown. Five samples are required. Overlapping client and server spans
-        can skew estimates.
+        Only earlier spans from the current window are used. Sampling coverage
+        is unknown. Five samples are required. Overlapping client and server
+        spans can skew estimates.
       </p>
       <table>
         <thead>

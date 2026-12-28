@@ -1,4 +1,6 @@
 export type Span = {
+  instance?: string | null;
+  protocol?: string | null;
   trace: string;
   id: string;
   parent: string;

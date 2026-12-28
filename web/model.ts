@@ -8,6 +8,7 @@ export const kinds = [
   "EXTERNAL",
 ] as const;
 export type Station = {
+  replicas?: number;
   name: string;
   kind: (typeof kinds)[number];
   source: "OBSERVED" | "DECLARED" | "SIMULATED" | "INFERRED";
@@ -21,6 +22,12 @@ export type Station = {
 };
 export type Route = { entry: string; nodes: Station[]; links: string[] };
 export type Settings = {
+  execution?: {
+    mode: string;
+    retries: number;
+    deadlineMs: number;
+    routing: string;
+  };
   route: Route;
   count: number;
   rate: number;
@@ -30,12 +37,15 @@ export type Settings = {
   seed: number;
 };
 export type Sweep = {
+  architecture?: number;
   base: Settings;
   candidate: Route;
   objective: {
     p95Ms: number;
     errorPercent: number;
     utilizationPercent: number;
+    minimumThroughput?: number | null;
+    maximumQueue?: number | null;
   };
   rates: number[];
   repeats: number;

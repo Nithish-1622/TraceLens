@@ -54,3 +54,16 @@ test("Jaeger reconstruction resolves references independent of span order", () =
   data[0].spans[0].references![0].traceID = "foreign";
   assert.deepEqual(manifest(JSON.stringify({ data })).route.links, []);
 });
+test("YAML uses the same bounded route contract as JSON", () => {
+  const route = manifest(
+    "format: tracelens\nservices:\n  - name: api\n    replicas: 3\n    queue: 12",
+  ).route;
+  assert.equal(route.nodes[0].replicas, 3);
+  assert.equal(route.nodes[0].queue, 12);
+  assert.throws(() =>
+    manifest("format: tracelens\nservices: [{name: api, replicas: 0}]"),
+  );
+  assert.throws(() =>
+    manifest("format: tracelens\nservices: [&a {name: api}, *a]"),
+  );
+});

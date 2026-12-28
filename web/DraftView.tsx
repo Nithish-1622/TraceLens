@@ -22,7 +22,15 @@ export default function DraftView({ model }: { model: Route }) {
       {three ? (
         <div style={{ height: 380 }}>
           <Suspense fallback="Loading scene">
-            <Scene graph={graph} selected={node.name} choose={S} active={[]} />
+            <Scene
+              kinds={Object.fromEntries(
+                model.nodes.map((n) => [n.name, n.kind]),
+              )}
+              graph={graph}
+              selected={node.name}
+              choose={S}
+              active={[]}
+            />
           </Suspense>
         </div>
       ) : (

@@ -1,5 +1,12 @@
 import type { Sweep } from "./model";
 export type Frame = {
+  events?: number;
+  completed?: number;
+  losses?: number;
+  busy?: number;
+  queued?: number;
+  peak?: number;
+  replica?: number;
   time: number;
   request: number;
   station: string;
@@ -10,6 +17,10 @@ export type Result = {
   rejected: number;
   failed: number;
   p95: number;
+  p50?: number;
+  p99?: number;
+  timeouts?: number;
+  deliveryFailures?: number;
   throughput: number;
   duration: number;
   frames: Frame[];

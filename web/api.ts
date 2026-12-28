@@ -11,11 +11,25 @@ const experiments: { id: number; data: string }[] = JSON.parse(
   sessionStorage.getItem("experiments") ?? "[]",
 );
 export async function api(path: string, body?: unknown): Promise<any> {
+  if(path.startsWith("v1/architectures")){
+    const key="twin.v1"
+    const rows=JSON.parse(sessionStorage.getItem(key)??"[]")
+    if(body){
+      const item={...body,id:(rows[0]?.id??0)+1,created:new Date().toISOString()}
+      sessionStorage.setItem(key,JSON.stringify([item,...rows].slice(0,30)))
+      return item
+    }
+    if(path.startsWith("v1/architectures?trace="))return rows.filter((r:{trace:string})=>r.trace===path.split("=")[1])
+    if(path==="v1/architectures")return rows
+    const v=rows.find((x:{id:number})=>x.id===Number(path.split("/")[2]))
+    if(!v)throw Error("Demo snapshot expired")
+    return v
+  }
   if (path === "workspace")
     return {
       project: "Checkout demo",
       environment: "Preview",
-      version: "1.0.0-rc.4",
+      version: "1.0.0-rc.5",
     };
   if (path === "spans") return recent();
   if (path === "checkout")

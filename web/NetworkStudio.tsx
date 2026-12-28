@@ -1,3 +1,6 @@
+import ExecutionControls, { pipeline, policyIssue } from "./ExecutionControls";
+import Versions from "./Versions";
+import Builder from "./Builder";
 import Inventory from "./Inventory";
 import DraftView from "./DraftView";
 import Advice from "./AdvicePanel";
@@ -12,14 +15,33 @@ import { useForecast } from "./useForecast";
 import Capacity from "./Capacity";
 import ResourceReport from "./ResourceReport";
 
-export default function NetworkStudio({ spans }: { spans: Span[] }) {
-  const [input, change] = useState(() => scenario(fixture()));
+export default function NetworkStudio({
+  spans,
+  initial,
+  demo,
+}: {
+  spans: Span[];
+  initial?: { route: Route; trace?: string; id?: number };
+  demo: boolean;
+}) {
+  const [parent, setParent] = useState<number | undefined>(initial?.id),
+    [origin, setOrigin] = useState(initial?.trace);
+  const [input, change] = useState(() =>
+    initial
+      ? {
+          ...scenario(initial.route),
+          candidate: structuredClone(initial.route),
+        }
+      : scenario(fixture()),
+  );
   const { base, candidate, objective } = input;
   const { job, error, saved, history, open, run, cancel, fail, busy, reset } =
     useForecast();
-  function load(graph: Route) {
+  function load(graph: Route, id?: number) {
+    setParent(id);
+    setOrigin(undefined);
     reset();
-    change(scenario(graph));
+    change({ ...scenario(graph), candidate: structuredClone(graph) });
   }
   function setBase(delta: Partial<typeof base>) {
     change({ ...input, base: { ...base, ...delta } });
@@ -34,20 +56,40 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
             Math.min(10000, base.rate * 2),
           ]),
         ];
+  const policy = base.execution ?? pipeline;
   const issue =
+    (objective.maximumQueue != null &&
+    (!Number.isInteger(objective.maximumQueue) ||
+      objective.maximumQueue < 0 ||
+      objective.maximumQueue > 20000)
+      ? "Peak queue must be an integer from 0 to 20,000."
+      : "") ||
+    ((objective.minimumThroughput ?? 0) < 0 ||
+    (objective.minimumThroughput ?? 0) > 1e9
+      ? "Invalid throughput objective."
+      : "") ||
     validate(base.route) ||
     validate(candidate) ||
+    policyIssue(base.route, policy, demo) ||
+    policyIssue(candidate, policy, demo) ||
+    (Math.max(base.route.nodes.length, candidate.nodes.length) *
+      base.count *
+      (policy.retries + 1) >
+    200000
+      ? "Maximum 200,000 potential visits per run."
+      : "") ||
     ((candidate.nodes.length + base.route.nodes.length) *
       base.count *
       input.repeats *
-      rates.length >
+      rates.length *
+      (policy.retries + 1) >
     2000000
       ? "Reduce the sample size or repeats to stay within two million visits."
       : "");
   return (
     <section>
       <div className="top">
-        <h1>Network studio</h1>
+        <h1>Simulation Studio</h1>
         <div className="actions">
           <button onClick={() => load(fixture())}>Load checkout fixture</button>
           <button
@@ -60,23 +102,36 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
               }
             }}
           >
-            Fit from demo window
+            Fit from trace window
           </button>
         </div>
       </div>
       <p>
         Start with a declared fixture or fit successful exclusive span durations
-        from the demo window. Fewer than five samples use a fixed mean, with a
-        10 ms fallback when absent. Worker counts and queue limits remain
+        from the current window. Fewer than five samples use a fixed mean, with
+        a 10 ms fallback when absent. Worker counts and queue limits remain
         assumptions.
       </p>
-      <p>
-        Each request visits reachable stations once in topological order,
-        serially. Cache hits end the route. Use acyclic graphs with up to 32
-        stations.
-      </p>
       <fieldset disabled={busy}>
-        <Inventory load={load} spans={spans} route={base.route} />
+        <Versions
+          candidate={candidate}
+          parent={parent}
+          trace={origin}
+          restore={load}
+          select={setParent}
+        />
+        <ExecutionControls
+          demo={demo}
+          policy={policy}
+          change={(execution) => setBase({ execution })}
+        />
+        <Builder
+          demo={demo}
+          route={candidate}
+          base={base.route}
+          change={(candidate) => change({ ...input, candidate })}
+        />
+        <Inventory load={load} spans={spans} route={candidate} />
         <DraftView model={candidate} />
         <div className="columns">
           <RouteEditor
@@ -91,6 +146,11 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
           />
           <article>
             <h3>Experiment</h3>
+            <p>
+              {base.workload === "CLOSED"
+                ? "Concurrent users wait for completion and think time before sending again."
+                : "Arrival rate sets offered requests per second. Requests sets the total, not concurrency."}
+            </p>
             <label>
               Workload
               <select
@@ -139,6 +199,28 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
               />
             </label>
             <h3>Objectives</h3>
+            {(["minimumThroughput", "maximumQueue"] as const).map((k) => (
+              <label key={k}>
+                {k === "maximumQueue"
+                  ? "Peak queue / replica"
+                  : "Minimum completed/s"}
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="No limit"
+                  value={objective[k] ?? ""}
+                  onChange={(e) =>
+                    change({
+                      ...input,
+                      objective: {
+                        ...objective,
+                        [k]: e.target.value === "" ? null : +e.target.value,
+                      },
+                    })
+                  }
+                />
+              </label>
+            ))}
             {(["p95Ms", "errorPercent", "utilizationPercent"] as const).map(
               (k) => (
                 <label key={k}>
@@ -176,7 +258,14 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
       <button
         disabled={busy || !!issue}
         className="primary"
-        onClick={() => run({ ...input, rates })}
+        onClick={() =>
+          run({
+            ...input,
+            base: { ...base, execution: policy },
+            rates,
+            architecture: parent,
+          })
+        }
       >
         Run network sweep
       </button>
@@ -201,7 +290,11 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
             key={h.id}
             onClick={() =>
               open(h.id)
-                .then((s) => change(s.specification))
+                .then((s) => {
+                  setParent(s.specification.architecture ?? undefined);
+                  setOrigin(undefined);
+                  change(s.specification);
+                })
                 .catch(fail)
             }
           >
@@ -217,12 +310,24 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
             saved={saved}
             restore={(id) =>
               open(id)
-                .then((s) => change(s.specification))
+                .then((s) => {
+                  setParent(s.specification.architecture ?? undefined);
+                  setOrigin(undefined);
+                  change(s.specification);
+                })
                 .catch(fail)
             }
           />
-          <ResourceReport title="Baseline" r={saved.report.baseline} />
-          <ResourceReport title="Candidate" r={saved.report.candidate} />
+          <ResourceReport
+            route={saved.specification.base.route}
+            title="Baseline"
+            r={saved.report.baseline}
+          />
+          <ResourceReport
+            route={saved.specification.candidate}
+            title="Candidate"
+            r={saved.report.candidate}
+          />
         </div>
       )}
     </section>

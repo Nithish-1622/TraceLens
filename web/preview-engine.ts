@@ -168,54 +168,72 @@ function run(input: Settings) {
       issue(t);
     }
   }
-  while (heap.length) {
-    const { at, id, index, exit } = pop();
-    now = at;
-    const p = pools[index],
-      n = p.n;
-    function frame(request: number, event: string) {
-      if (frames.length < 250)
-        frames.push({ time: now, request, station: n.name, event });
+  const mode=input.execution?.mode??"PIPELINE"
+  const children=pools.map(p=>route.links.filter(l=>l.startsWith(p.n.name+">")).map(l=>pools.findIndex(w=>w.n.name===l.split(">")[1])))
+  const parents=pools.map((_,i)=>children.findIndex(arr=>arr.includes(i)))
+  if(route.links.length!==pools.length-1||mode==="PIPELINE"&&children.some(arr=>arr.length>1))throw Error("Choose a compatible execution tree")
+  if(input.execution?.retries||input.execution?.deadlineMs||pools.some(p=>(p.n.replicas??1)>1))throw Error("Requires Java")
+  let stride=1
+  const waits=new Map<number,{left:number;index:number;at:number;problem:string}>()
+  const key=(id:number,i:number)=>id*pools.length+i
+  function merge(a:Frame,b:Frame){
+    return {...b,events:a.events!+b.events!,completed:a.completed!+b.completed!,losses:a.losses!+b.losses!,peak:Math.max(a.peak!,b.peak!)}
+  }
+  function frame(request:number,i:number,event:string){
+    const p=pools[i]
+    const next={time:now,request,station:p.n.name,event,busy:p.used,queued:p.queue.length,peak:p.queue.length,replica:1,events:1,completed:+(event==="Completed"),losses:+["Failed","Rejected"].includes(event)}
+    if(frames.length&&frames.at(-1)!.events!<stride)frames[frames.length-1]=merge(frames.at(-1)!,next)
+    else frames.push(next)
+    if(frames.length===250&&frames.at(-1)!.events===stride){
+       for(let j=0;j<125;j++)frames[j]=merge(frames[j*2],frames[j*2+1])
+       frames.length=125;stride*=2
     }
-    function start(request: number) {
-      p.used++;
-      p.visits++;
-      p.wait += now - entered[request];
-      const cost = sample(n, p.draw);
-      p.busy += cost;
-      add(now + cost, request, index, true);
-      frame(request, "Started");
+  }
+  function start(id:number,i:number){
+    const p=pools[i]; p.used++;p.visits++;p.wait+=now-entered[key(id,i)]
+    const cost=sample(p.n,p.draw);p.busy+=cost;add(now+cost,id,i,true);frame(id,i,"Started")
+  }
+  function release(id:number,i:number){
+    const p=pools[i];p.used--;frame(id,i,"Released")
+    if(p.queue.length)start(p.queue.shift()!,i)
+  }
+  function finish(id:number,i:number,error=""){
+    if(i===0||mode==="PIPELINE"){
+      if(error==="Rejected")rejected++
+      else if(error)failed++
+      else latencies.push(now-arrived[id])
+      frame(id,i,error||"Completed")
+      if(workload==="CLOSED"&&issued<count)issue(now+thinkMs)
+      return
     }
-    let terminal = "";
-    if (!exit) {
-      entered[id] = now;
-      if (p.used < n.workers) start(id);
-      else if (p.queue.length < n.queue) {
-        p.queue.push(id);
-        p.peakQueue = Math.max(p.peakQueue, p.queue.length);
-        frame(id, "Queued");
-      } else {
-        rejected++;
-        p.refused++;
-        terminal = "Rejected";
-      }
-    } else {
-      p.used--;
-      if (p.queue.length) start(p.queue.shift()!);
-      if (p.draw() * 100 < n.errorPercent) {
-        failed++;
-        terminal = "Failed";
-      } else if (p.draw() * 100 < n.hitPercent) {
-        latencies.push(now - arrived[id]);
-        terminal = "Cache hit";
-      } else if (index === pools.length - 1) {
-        latencies.push(now - arrived[id]);
-        terminal = "Completed";
-      } else add(now, id, index + 1);
+    if(mode==="ASYNC"){frame(id,i,error?"Delivery failed":"Delivered");return}
+    const parent=parents[i],k=key(id,parent),join=waits.get(k)!
+    if(error)join.problem=error
+    if(--join.left)return
+    if(!join.problem&&mode==="SEQUENTIAL"&&join.index<children[parent].length){
+      join.left=1;add(now,id,children[parent][join.index++]);return
     }
-    if (terminal) {
-      frame(id, terminal);
-      if (workload === "CLOSED" && issued < count) issue(now + thinkMs);
+    waits.delete(k);pools[parent].busy+=now-join.at;release(id,parent);finish(id,parent,join.problem)
+  }
+  while(heap.length){
+    const {at,id,index:i,exit}=pop();now=at
+    const p=pools[i],n=p.n
+    if(!exit){
+      entered[key(id,i)]=now
+      if(p.used<n.workers)start(id,i)
+      else if(p.queue.length<n.queue){p.queue.push(id);p.peakQueue=Math.max(p.peakQueue,p.queue.length);frame(id,i,"Queued")}
+      else{p.refused++;frame(id,i,"Refused");finish(id,i,"Rejected")}
+      continue
+    }
+    const error=p.draw()*100<n.errorPercent,hit=p.draw()*100<n.hitPercent
+    if(error||hit||!children[i].length){
+      release(id,i);if(hit&&!error)frame(id,i,"Cache hit");finish(id,i,error?"Failed":"")
+    }else if(mode==="PIPELINE"){release(id,i);add(now,id,children[i][0])}
+    else if(mode==="ASYNC"){release(id,i);for(const child of children[i])add(now,id,child);frame(id,i,"Published");finish(id,i)}
+    else{
+      const left=mode==="PARALLEL"?children[i].length:1
+      waits.set(key(id,i),{left,index:left,at:now,problem:""});frame(id,i,"Waiting")
+      for(const child of children[i].slice(0,left))add(now,id,child)
     }
   }
   latencies.sort((a, b) => a - b);
@@ -339,6 +357,8 @@ export async function sweep(s: Sweep, progress: (v: number) => boolean) {
           passes &&
           !!r.completed &&
           r.p95 <= o.p95Ms &&
+          r.throughput >= (o.minimumThroughput??0) &&
+          r.resources.every(w=>w.peakQueue<=(o.maximumQueue??20000)) &&
           lost <= o.errorPercent &&
           r.resources.every(
             (w) => w.utilization * 100 <= o.utilizationPercent + 1e-8,

@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Line, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useRef } from "react";
-import { Mesh, Vector3 } from "three";
+import { Vector3 } from "three";
 import { topology } from "./graph";
 import { profile } from "./service";
 type XYZ = [number, number, number];
@@ -51,7 +51,50 @@ function Device({
         lit
       />
       <Tile size={[1.6, 0.12, 1.43]} at={[0, -0.03, 0]} color="#354565" />
-      {name === "gateway" ? (
+      {name === "CACHE" ? (
+        <group>
+          {[0, 1, 2, 3].map((i) => (
+            <group key={i} position={[-0.48 + i * 0.32, 0.37, 0]}>
+              <Tile size={[0.15, 0.7, 1]} at={[0, 0, 0]} color="#16867a" />
+              <Tile
+                size={[0.16, 0.04, 1]}
+                at={[0, 0.34, 0]}
+                color="#67fed1"
+                lit
+              />
+            </group>
+          ))}
+        </group>
+      ) : name === "QUEUE" ? (
+        <group>
+          <Tile at={[0, 0.22, 0]} size={[1.5, 0.24, 0.76]} color="#425682" />
+          {[-0.48, 0, 0.48].map((x) => (
+            <Tile
+              key={x}
+              at={[x, 0.56, 0]}
+              size={[0.38, 0.42, 0.46]}
+              color="#edac61"
+            />
+          ))}
+        </group>
+      ) : name === "WORKER" ? (
+        <group position={[0, 0.55, 0]}>
+          <mesh>
+            <torusGeometry args={[0.4, 0.11, 12, 32]} />
+            <meshStandardMaterial color="#78bafa" />
+          </mesh>
+          {Array.from({ length: 8 }, (_, i) => (
+            <group key={i} rotation={[0, 0, (i * Math.PI) / 4]}>
+              <Tile at={[0, 0.5, 0]} size={[0.15, 0.2, 0.16]} color="#9fc8ff" />
+            </group>
+          ))}
+        </group>
+      ) : name === "EXTERNAL" ? (
+        <mesh position={[0, 0.55, 0]}>
+          <octahedronGeometry args={[0.65]} />
+          <meshStandardMaterial color="#d8a4ff" flatShading />
+        </mesh>
+      ) : name === "gateway" ? (
         <group position={[0, 0.62, 0]}>
           <mesh>
             <sphereGeometry args={[0.58, 40, 28]} />
@@ -136,19 +179,6 @@ function Device({
     </group>
   );
 }
-function Packet({ start, end }: { start: Vector3; end: Vector3 }) {
-  const ref = useRef<Mesh>(null);
-  useFrame(({ clock, invalidate }) => {
-    ref.current?.position.lerpVectors(start, end, clock.elapsedTime % 1);
-    invalidate();
-  });
-  return (
-    <mesh ref={ref}>
-      <sphereGeometry args={[0.085]} />
-      <meshBasicMaterial color="#a4ffe7" />
-    </mesh>
-  );
-}
 function Labels({
   items,
 }: {
@@ -169,17 +199,37 @@ function Labels({
   });
   return null;
 }
-function Fit() {
+function Fit({
+  mode,
+  focus,
+  reset,
+}: {
+  mode: string;
+  focus: Vector3;
+  reset: number;
+}) {
   const { width, height } = useThree((s) => s.size);
   const zoom = Math.min(width / 11, height / 6.1);
   const camera = useThree((s) => s.camera);
   useLayoutEffect(() => {
-    camera.zoom = zoom;
+    camera.zoom = zoom * (mode === "Focus" ? 1.65 : 1);
+    camera.position
+      .copy(
+        mode === "Top down"
+          ? new Vector3(0, 14, 0.01)
+          : mode === "Isometric"
+            ? new Vector3(9, 9, 9)
+            : new Vector3(2, 9, 12),
+      )
+      .add(focus);
+    camera.lookAt(focus);
     camera.updateProjectionMatrix();
-  }, [camera, zoom]);
+  }, [camera, zoom, mode, reset, focus.x, focus.z]);
   return (
     <OrbitControls
-      enablePan={false}
+      key={mode + reset + focus.x + ":" + focus.z}
+      target={focus}
+      enablePan
       minZoom={zoom * 0.6}
       maxZoom={zoom * 3}
       maxPolarAngle={1.48}
@@ -191,11 +241,19 @@ export default function Scene({
   selected,
   choose,
   active,
+  flows,
+  cameraMode = "Orbit",
+  reset = 0,
+  kinds,
 }: {
   graph: ReturnType<typeof topology>;
   selected: string;
   choose: (n: string) => void;
   active: string[];
+  flows?: Map<string, { fraction: number; failed: boolean }>;
+  cameraMode?: string;
+  reset?: number;
+  kinds?: Record<string, string>;
 }) {
   const point = (name: string) => {
     const n = graph.nodes.find((n) => n.name === name)!;
@@ -220,17 +278,34 @@ export default function Scene({
         {graph.edges.map((e) => {
           const a = point(e.from),
             b = point(e.to),
-            running = active.includes(e.to);
+            signal = flows?.get(e.from + ">" + e.to),
+            running = !!signal;
           return (
             <group key={e.from + ">" + e.to}>
               <Line
                 points={[a, b]}
-                color={running ? "#52deaf" : "#8092df"}
+                color={
+                  signal?.failed ? "#ff737c" : running ? "#52deaf" : "#627495"
+                }
                 lineWidth={2.5}
               />
+              <mesh
+                position={a.clone().lerp(b, 0.5)}
+                rotation={[0, Math.atan2(b.x - a.x, b.z - a.z), 0]}
+              >
+                <mesh rotation={[Math.PI / 2, 0, 0]}>
+                  <coneGeometry args={[0.08, 0.24, 8]} />
+                  <meshBasicMaterial color={running ? "#66eac6" : "#9babd4"} />
+                </mesh>
+              </mesh>
               {running &&
                 !matchMedia("(prefers-reduced-motion: reduce)").matches && (
-                  <Packet start={a} end={b} />
+                  <mesh position={a.clone().lerp(b, signal!.fraction)}>
+                    <sphereGeometry args={[0.085, 10, 8]} />
+                    <meshBasicMaterial
+                      color={signal?.failed ? "#ff8e89" : "#b4ffeb"}
+                    />
+                  </mesh>
                 )}
             </group>
           );
@@ -245,13 +320,23 @@ export default function Scene({
             }}
           >
             <Device
-              name={n.name}
+              name={
+                kinds?.[n.name] === "DATABASE"
+                  ? "inventory"
+                  : kinds?.[n.name] === "GATEWAY"
+                    ? "gateway"
+                    : (kinds?.[n.name] ?? n.name)
+              }
               selected={n.name === selected}
               active={active.includes(n.name)}
             />
           </group>
         ))}
-        <Fit />
+        <Fit
+          mode={cameraMode}
+          reset={reset}
+          focus={cameraMode === "Focus" ? point(selected) : new Vector3()}
+        />
         <Labels
           items={graph.nodes.map((n) => ({
             buttons,

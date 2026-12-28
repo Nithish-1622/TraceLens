@@ -29,12 +29,31 @@ export default function Inventory({
       format: "tracelens",
       entry: route.entry,
       links: route.links,
-      services: route.nodes.map(({ name, kind, workers, meanMs }) => ({
-        name,
-        kind,
-        workers,
-        meanMs,
-      })),
+      services: route.nodes.map(
+        ({
+          name,
+          kind,
+          workers,
+          meanMs,
+          replicas,
+          queue,
+          hitPercent,
+          errorPercent,
+          demand,
+          samples,
+        }) => ({
+          replicas,
+          queue,
+          hitPercent,
+          errorPercent,
+          demand,
+          samples,
+          name,
+          kind,
+          workers,
+          meanMs,
+        }),
+      ),
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -50,14 +69,14 @@ export default function Inventory({
       <p>
         Review a TraceLens manifest, Docker or Kubernetes inventory, or Jaeger
         trace export locally. Importing replaces the draft. Worker settings
-        remain assumptions. Export includes the baseline topology, workers and
-        mean demand only.
+        remain assumptions. Export includes candidate parameters and calibration
+        samples. Review the file before sharing.
       </p>
       <label>
-        Open JSON
+        Open JSON or YAML
         <input
           type="file"
-          accept=".json"
+          accept=".json,.yaml,.yml"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) read(f);
@@ -76,7 +95,7 @@ export default function Inventory({
             <thead>
               <tr>
                 <th>Service</th>
-                <th>Demo window</th>
+                <th>Trace window</th>
                 <th>Replicas</th>
                 <th>Generation</th>
               </tr>
@@ -118,7 +137,7 @@ export default function Inventory({
               });
             }}
           >
-            Merge matching demo calls
+            Merge matching calls
           </button>
         </>
       )}

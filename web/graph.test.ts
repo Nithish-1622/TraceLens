@@ -82,3 +82,35 @@ test("declared edges contain no fabricated timing evidence", () => {
   assert.equal(graph.edges.length, 3);
   assert.equal(graph.edges.flatMap((e) => e.spans).length, 0);
 });
+
+import { traceFlow, changes } from "./twin.ts";
+import { fixture as checkoutFixture } from "./model.ts";
+test("two callers do not light unrelated edges and time stays trace-local", () => {
+  const root = {
+    trace: "t",
+    id: "1",
+    service: "a",
+    parent: "",
+    ms: 30,
+    nanos: "1000000",
+    failed: false,
+  };
+  const path = [
+    root,
+    { ...root, id: "2", service: "b" },
+    { ...root, id: "3", parent: "1", service: "c", ms: 10, nanos: "6000000" },
+  ];
+  assert.deepEqual([...traceFlow(path, 10).edges.keys()], ["a>c"]);
+  assert.equal(traceFlow(path, 10).edges.get("a>c")?.fraction, 0.5);
+  assert.equal(traceFlow(path, 15).edges.size, 0);
+  assert.equal(
+    traceFlow([root, { ...path[2], trace: "other" }], 10).edges.size,
+    0,
+  );
+});
+test("isolated fork reports capacity differences", () => {
+  const a = checkoutFixture(),
+    b = structuredClone(a);
+  b.nodes[0].workers++;
+  assert.deepEqual(changes(a, b), ["gateway · workers 2 → 3"]);
+});

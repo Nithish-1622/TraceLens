@@ -53,7 +53,7 @@ test("checkout, discovery, failure, replay and experiment", async ({
 test("forecast, inspect and restore an immutable version", async ({ page }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await expect(page.getByText(/Capacity envelope/)).toBeVisible({
     timeout: 15000,
@@ -62,7 +62,7 @@ test("forecast, inspect and restore an immutable version", async ({ page }) => {
   await page.getByText("Play events").first().click();
   await expect(page.getByText("Pause")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.locator(".history button").first().click();
   await expect(page.getByText(/Capacity envelope/)).toBeVisible();
 });
@@ -72,7 +72,7 @@ test("search worker plans and prepare an evidence-backed fork", async ({
   test.setTimeout(90000);
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await page.getByRole("button", { name: /Search .* alternatives/ }).click();
   await expect(page.locator("ol li")).toHaveCount(5, { timeout: 60000 });
@@ -90,7 +90,7 @@ test("load a declared topology and inspect the candidate preview", async ({
 }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByText("Import or export architecture").click();
   await page
     .getByLabel("Open JSON")
@@ -120,4 +120,43 @@ test("mobile tour compares traces and opens the workspace",async({page})=>{
  await expect(page.getByRole("button",{name:"Run checkout"})).toBeVisible()
  await page.getByRole("link",{name:"TraceLens home"}).click()
  await expect(page.locator("h1")).toContainText("Find the delay.")
+})
+test("fork discovered topology, edit capacity, save and restore after reload", async ({page})=>{
+ test.setTimeout(120000)
+ const url=process.env.BASE_URL||"http://localhost:8080"
+ await page.goto(url+"/?workspace")
+ const button=name=>page.getByRole("button",{name,exact:true})
+ await button("Run checkout").click()
+ await expect(button("Fork architecture")).toBeEnabled({timeout:20000})
+ await button("Fork architecture").click()
+ await expect(button("Edit gateway")).toBeVisible()
+ await button("Edit gateway").click()
+ await page.getByLabel("Branch workers").fill("7")
+ await page.getByLabel("Version name").fill("Capacity test")
+ await button("Save snapshot").click()
+ await expect(page.getByText(/Saved immutable version/)).toBeVisible()
+ await page.getByLabel("Call behavior").selectOption("PARALLEL")
+ await button("Run network sweep").click()
+ await expect(page.getByText(/Capacity envelope/)).toBeVisible({timeout:20000})
+ await page.getByLabel("Simulation event",{exact:true}).first().press("End")
+ await expect(page.getByText(/events · .* lost in window/).first()).toBeVisible()
+ await page.reload()
+ await button("Simulation Studio").click()
+ const select=page.getByLabel("Architecture version")
+ await expect(select.locator("option").nth(1)).toContainText("Capacity test")
+ await select.selectOption({index:1})
+ await expect(page.getByText(/Restored #/)).toBeVisible()
+ await button("Edit gateway").click()
+ await expect(page.getByLabel("Branch workers")).toHaveValue("7")
+ await button("Architecture").click()
+ await button("2D").click()
+ await expect(page.locator(".node:visible")).toHaveCount(4)
+})
+test("integrations and keyboard navigation without WebGL",async({page})=>{
+ await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==="webgl2"?null:original.call(this,type,...args)}})
+ await page.goto((process.env.BASE_URL||"http://localhost:8080")+"/?workspace")
+ await expect(page.getByRole("button",{name:"3D",exact:true})).toBeDisabled()
+ await page.getByRole("button",{name:"Integrations"}).press("Enter")
+ await page.getByLabel("Integration method").selectOption("Python")
+ await expect(page.getByText(/opentelemetry-instrument python/)).toBeVisible()
 })
