@@ -99,3 +99,16 @@ export function deliveredBookings(
       .map((s) => s.trace),
   ).size;
 }
+
+// Agents may export children, parents and asynchronous consumers in separate batches.
+export function withLateSpans(archive: Span[], live: Span[], trace: string) {
+  if (!archive.length || archive[0].trace !== trace) return live;
+  const byId = new Map(archive.map((s) => [s.id, s]));
+  for (const span of live) if (span.trace === trace) byId.set(span.id, span);
+  return [
+    ...Array.from(byId.values()).sort((a, b) =>
+      Number(BigInt(b.nanos) - BigInt(a.nanos)),
+    ),
+    ...live.filter((s) => s.trace !== trace),
+  ];
+}

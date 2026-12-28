@@ -28,7 +28,7 @@ import {
   Network,
   RotateCcw,
 } from "lucide-react";
-import { topology, suspected, type Span } from "./graph";
+import { topology, suspected, withLateSpans, type Span } from "./graph";
 import { profile } from "./service";
 import Studio from "./Studio";
 import { api } from "./api";
@@ -133,10 +133,7 @@ function App() {
     }
   }
   const { visible, ids, current, path, graph } = useMemo(() => {
-    const visible =
-      archive.length && trace === archive[0].trace
-        ? [...archive, ...spans.filter((s) => s.trace !== trace)]
-        : spans;
+    const visible = withLateSpans(archive, spans, trace);
     const ids = [...new Set(visible.map((s) => s.trace))];
     const current = ids.includes(trace) ? trace : ids[0];
     const path = visible.filter((s) => s.trace === current).reverse();

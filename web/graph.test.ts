@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { topology, suspected, deliveredBookings } from "./graph.ts";
+import {
+  topology,
+  suspected,
+  deliveredBookings,
+  withLateSpans,
+} from "./graph.ts";
 test("out of order and incomplete traces do not cross-link", () => {
   const a = {
     trace: "a",
@@ -125,4 +130,23 @@ test("Kafka retries count one mailbox delivery per trace", () => {
     ]),
     1,
   );
+});
+test("replay keeps archived data while late spans arrive without duplicates", () => {
+  const root = {
+    id: "1",
+    service: "edge",
+    trace: "ticket",
+    parent: "",
+    nanos: "1",
+    ms: 3,
+    failed: false,
+  };
+  const child = { ...root, id: "2", service: "queue", parent: "1", nanos: "3" };
+  const other = { ...child, trace: "other" };
+  assert.deepEqual(withLateSpans([root], [other, child, root], "ticket"), [
+    child,
+    root,
+    other,
+  ]);
+  assert.deepEqual(withLateSpans([root], [other], "other"), [other]);
 });

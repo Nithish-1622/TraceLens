@@ -479,3 +479,25 @@
 .ticketPanel .actions {
   flex-wrap: wrap;
 }
+.delivery {
+  background: #0e1726;
+  border: 1px solid #354765;
+  border-radius: 10px;
+  margin-top: 16px;
+  padding: 14px;
+}
+.delivery .actions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+.delivery .actions strong {
+  color: #8edbde;
+}
+.delivery .actions span {
+  color: #bdcce2;
+  font-size: 13px;
+}
+.delivery .actions button {
+  margin-left: auto;
+}

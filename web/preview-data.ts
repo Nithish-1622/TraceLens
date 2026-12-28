@@ -54,6 +54,35 @@ export function incidents() {
 let cachedUntil = 0,
   replica = 0,
   arrivals: number[] = [];
+let until = Number(sessionStorage.getItem("publisher-until") ?? 0);
+let pending: Span[][] = JSON.parse(
+  sessionStorage.getItem("pending-mail") ?? "[]",
+);
+export function delivery(action: string) {
+  if (action === "hold") until = Date.now() + 30000;
+  if (action === "resume") until = 0;
+  sessionStorage.setItem("publisher-until", String(until));
+  const hold = Math.max(0, (until - Date.now()) / 1000);
+  if (!hold && pending.length) {
+    for (const group of pending) {
+      const shift = BigInt(Date.now()) * 1000000n - BigInt(group[0].nanos);
+      for (const span of group) span.nanos = String(BigInt(span.nanos) + shift);
+      spans = [...group.reverse(), ...spans].slice(0, 500);
+    }
+    pending = [];
+    sessionStorage.removeItem("pending-mail");
+    sessionStorage.setItem(store, JSON.stringify(spans));
+    window.dispatchEvent(new Event("preview:trace"));
+  }
+  return {
+    sold: Number(sessionStorage.getItem("ticket-seat") || 0),
+    hold,
+    broker: "Simulated",
+    waiting: pending.length,
+    outbox: pending.length,
+    retries: 0,
+  };
+}
 export function ticket(action: string): {
   status: number;
   note: string;
@@ -140,5 +169,9 @@ export function ticket(action: string): {
   const kafka = add("kafka", db, 117, 8, false, "kafka");
   const queue = add("message-queue", kafka, 132, 47, false, "fifo");
   add("ticket-mailer", queue, 135, 40, false, "local");
+  if (until > Date.now()) {
+    pending.push(rows.splice(-3));
+    sessionStorage.setItem("pending-mail", JSON.stringify(pending));
+  }
   return finish(201, "Seat " + seat + " reserved");
 }
