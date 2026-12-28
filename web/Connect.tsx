@@ -10,7 +10,7 @@ export default function Connect({spans,status,done}:{spans:Span[];status:string;
  Python:"pip install opentelemetry-distro opentelemetry-exporter-otlp\nopentelemetry-bootstrap -a install\nopentelemetry-instrument python app.py",
  Docker:"./integrations/Export-Docker.ps1",
  Kubernetes:"./integrations/Export-Kubernetes.ps1",
- "JSON / Jaeger":"Open Simulation Studio → Import or export architecture → Open JSON. Review the extracted graph before loading it."}
+ "JSON / YAML / Jaeger":"Open Simulation Studio → Import or export architecture → Open JSON. Review the extracted graph before loading it."}
  const valid=/^[a-zA-Z0-9._-]{1,80}$/.test(name), demo=status==="Demo",graph=topology(spans)
  const matched=graph.nodes.find(n=>n.name===name)
  return <article className="connect"><h1>Connect an application</h1>
@@ -29,7 +29,7 @@ $env:OTEL_EXPORTER_OTLP_PROTOCOL='http/protobuf'
 $env:OTEL_LOGS_EXPORTER='none'
 $env:OTEL_METRICS_EXPORTER='none'
 ${methods[method]}`}</pre>:<p role="alert">Use letters, digits, dots, underscores or hyphens only.</p>}
- <h3>3 · Send a request to your service</h3><p>{demo?"Demo data only":status+" · "+(matched?matched.samples.length+" retained spans for "+name:"Awaiting matching service spans")}</p></>:<><p>Offline import · inventory metadata alone cannot prove request relationships. Convert YAML to the supported JSON format before importing.</p><pre>{methods[method]}</pre></>}
+ <h3>3 · Send a request to your service</h3><p>{demo?"Demo data only":status+" · "+(matched?matched.samples.length+" retained spans for "+name:"Awaiting matching service spans")}</p></>:<><p>Offline import · inventory metadata alone cannot prove request relationships. Use the TraceLens manifest schema for JSON or YAML.</p><pre>{methods[method]}</pre></>}
  <p>{graph.nodes.length} services · {graph.edges.length} observed connections in the current window. Missing instrumentation can hide dependencies.</p>
  <button onClick={done}>Open architecture</button></article>
 }
