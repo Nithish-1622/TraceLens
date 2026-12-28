@@ -53,3 +53,7 @@ Optional ticket booking sandbox with two booking processes, a cached catalog, th
 ## 1.1.0-rc.2
 
 Count successful delivery by unique booking trace. A broker restart produced duplicate consumer spans for one mailbox row. The dashboard now respects the mailbox idempotency key.
+
+## 1.1.0-rc.3
+
+Both the main launcher and ticket companion support Windows PowerShell 5.1. Init generates configuration without building or starting services. Maintenance scripts may still require PowerShell 7.

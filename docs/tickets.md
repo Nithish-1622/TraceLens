@@ -6,12 +6,12 @@
 
 ## Run with real telemetry on Windows
 
-Use a trusted development machine. Install the [native Windows release](distribution.md), Python 3.12 x64 with the py launcher and Docker Desktop with Linux containers for Kafka. Keep the TraceLens app on Windows so it can reach the companion on loopback. Run from the release directory in two PowerShell 7.4 terminals.
+Use a trusted development machine. Install the [native Windows release](distribution.md), Python 3.12 x64 with the py launcher and Docker Desktop with Linux containers for Kafka. Keep the TraceLens app on Windows so it can reach the companion on loopback. Run from the release directory in two Windows PowerShell 5.1 or PowerShell 7 terminals.
 
-1. Configure PostgreSQL and .env as described in the README. Start the compiled app with `pwsh -File .\TraceLens.ps1 Start`.
-2. In the second terminal run `pwsh -File .\demo\tickets\Start.ps1`. This creates a Python environment, starts a single local Kafka broker and launches four HTTP processes. Allow the broker a few seconds to start.
+1. Configure PostgreSQL and .env as described in the README. Start the compiled app with `powershell.exe -NoProfile -File .\TraceLens.ps1 Start`.
+2. In the second terminal run `powershell.exe -NoProfile -File .\demo\tickets\Start.ps1`. This creates a Python environment, starts a single local Kafka broker and launches four HTTP processes. Allow the broker a few seconds to start.
 3. Open [Ticket booking](http://127.0.0.1:8080/?workspace&tickets) using the operator account, adjusting the port if needed. Alternatively select **Architecture → Ticket booking**.
-4. Stop the companion with Ctrl+C. Run `docker compose -f demo/tickets/kafka.yaml stop` to retain Kafka data. Stop TraceLens with `pwsh -File .\TraceLens.ps1 Stop`.
+4. Stop the companion with Ctrl+C. Run `docker compose -f demo/tickets/kafka.yaml stop` to retain Kafka data. Stop TraceLens with `powershell.exe -NoProfile -File .\TraceLens.ps1 Stop`.
 
 Use ports 19100–19103 and 9092 only on loopback. Local processes can submit demo traffic. No real payments, personal information or outbound mail are involved. The local seat database resides in demo/tickets/tickets.sqlite3. Keep the same broker and database between runs.
 

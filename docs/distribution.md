@@ -4,12 +4,12 @@ The GitHub prerelease links to a compiled Actions artifact. Sign in and download
 
 ```powershell
 # Adjust the filename if you downloaded the Actions artifact.
-Get-FileHash .\TraceLens-Windows-v1.1.0-rc.2.zip
-Expand-Archive .\TraceLens-Windows-v1.1.0-rc.2.zip -DestinationPath .\TraceLens
+Get-FileHash .\TraceLens-Windows-v1.1.0-rc.3.zip
+Expand-Archive .\TraceLens-Windows-v1.1.0-rc.3.zip -DestinationPath .\TraceLens
 Set-Location TraceLens
 ```
 
-Install Java 21 on PATH, PowerShell 7.4 or newer and PostgreSQL. Follow the .env and dedicated database instructions in README.md. Run `pwsh -File .\TraceLens.ps1 Start`. Confirm the header identifies the intended project, environment and release. Use Stop before changing binaries, credentials or port assignments. The Compose option requires Docker Desktop with Linux containers and does not require a separate database server.
+Install Java 21 on PATH, Windows PowerShell 5.1 or PowerShell 7 and PostgreSQL. Follow the .env and dedicated database instructions in README.md. Run `powershell.exe -NoProfile -File .\TraceLens.ps1 Start`. Confirm the header identifies the intended project, environment and release. Use Stop before changing binaries, credentials or port assignments. The Compose option requires Docker Desktop with Linux containers and does not require a separate database server.
 
 To run the optional browser tests, install Node 24 and run `npm.cmd ci --prefix web` before Test. Tests generate requests and records. Only run them against an isolated demonstration database.
 

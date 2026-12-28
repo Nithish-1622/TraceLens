@@ -1,14 +1,14 @@
 # Installation and local development
 
-Install PowerShell 7.4+, Git for Windows, Node.js 24, a JDK 21 with JAVA_HOME configured, and PostgreSQL 16 or later. Use a dedicated empty database owned by a local login. The native path runs on Windows without Docker or WSL.
+Install Windows PowerShell 5.1 or PowerShell 7, Git for Windows, Node.js 24, a JDK 21 with JAVA_HOME configured, and PostgreSQL 16 or later. Use a dedicated empty database owned by a local login. The native path runs on Windows without Docker or WSL.
 
 ```powershell
 git clone --branch pre-production https://github.com/Nithish-1622/TraceLens.git
 Set-Location TraceLens
-pwsh -File .\TraceLens.ps1 Build
+powershell.exe -NoProfile -File .\TraceLens.ps1 Build
 ```
 
-Create a file named .env in the project folder. Replace these example settings with your local PostgreSQL credentials and two different long random secrets (use 32 hexadecimal characters or more). Keep .env private. The PostgreSQL service must be running.
+Run `powershell.exe -NoProfile -File .\TraceLens.ps1 Init` to generate credentials if .env is missing. Existing files are preserved. Add DB_URL and DB_USER, then replace DB_PASSWORD with your PostgreSQL login password. Keep the generated LENS_PASSWORD and INGEST_TOKEN private. The PostgreSQL service must be running. A sample layout follows.
 
 ```ini
 DB_URL=jdbc:postgresql://127.0.0.1:5432/tracelens
@@ -21,16 +21,16 @@ INGEST_TOKEN=replace-with-random-hex-token
 ```
 
 ```powershell
-pwsh -File .\TraceLens.ps1 Start
-pwsh -File .\TraceLens.ps1 Test
-pwsh -File .\TraceLens.ps1 Stop
+powershell.exe -NoProfile -File .\TraceLens.ps1 Start
+powershell.exe -NoProfile -File .\TraceLens.ps1 Test
+powershell.exe -NoProfile -File .\TraceLens.ps1 Stop
 ```
 
 After Start, visit http://127.0.0.1:8080 and sign in as operator with LENS_PASSWORD. Leave it running while working. Test exercises the demo and saves experiments. Stop shuts down only the Java processes launched by this script. Logs are under target. Reserve ports 19001 through 19004 for the demo.
 
 ### Optional Docker Desktop setup on Windows
 
-With Docker Desktop running in Linux container mode, use a fresh checkout and run `pwsh -File .\TraceLens.ps1 Compose`. This builds the app and generates .env if absent. Use the same Test command, then `pwsh -File .\TraceLens.ps1 Down` to stop containers. Keep the database password unchanged across restarts.
+With Docker Desktop running in Linux container mode, use a fresh checkout and run `powershell.exe -NoProfile -File .\TraceLens.ps1 Compose`. This builds the app and generates .env if absent. Use the same Test command, then `powershell.exe -NoProfile -File .\TraceLens.ps1 Down` to stop containers. Keep the database password unchanged across restarts.
 
 ### Alternate POSIX setup
 

@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
 <modelVersion>4.0.0</modelVersion>
 <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.2.1</version></parent>
-<groupId>dev.tracelens</groupId><artifactId>tracelens</artifactId><version>1.1.0-rc.2</version>
+<groupId>dev.tracelens</groupId><artifactId>tracelens</artifactId><version>1.1.0-rc.3</version>
 <licenses><license><name>MIT License</name><url>https://opensource.org/license/mit</url><distribution>repo</distribution></license></licenses>
 <properties><java.version>21</java.version></properties>
 <dependencies>
