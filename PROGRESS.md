@@ -42,3 +42,7 @@ The TypeScript suite passed 23 tests and Maven verified 24 Java tests. Chromium 
 ## 1.0.0-rc.4 product tour
 
 The production frontend built and 23 TypeScript tests passed. Six browser workflows passed against the isolated preview, including the mobile tour with reduced motion. Checked widths of 320, 390, 1024 and 1440 pixels. The illustrated timings are fixed examples, separate from observed workspace data.
+
+## 1.0.0-rc.5
+
+Eight browser workflows passed on Compose and again on the public synthetic preview. See [acceptance evidence and remaining scope](docs/transformation.md).
