@@ -8,7 +8,14 @@ $dir = '.broker/kafka_2.13-3.9.1'
 if (!(Test-Path "$dir/libs/kafka_2.13-3.9.1.jar")) {
     New-Item -ItemType Directory -Force .broker | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing "https://archive.apache.org/dist/kafka/3.9.1/$archive" -OutFile ".broker/$archive"
+    $url = "https://archive.apache.org/dist/kafka/3.9.1/$archive"
+    Write-Host "Downloading $archive from Apache..."
+    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+        curl.exe --fail --silent --show-error --max-time 180 --retry 1 --output ".broker/$archive" $url
+        if ($LASTEXITCODE) { throw 'Kafka download failed' }
+    } else {
+        Invoke-WebRequest -UseBasicParsing $url -TimeoutSec 180 -OutFile ".broker/$archive"
+    }
     if ((Get-FileHash ".broker/$archive" -Algorithm SHA512).Hash -ne $hash) { throw 'Kafka checksum mismatch' }
     tar.exe -xzf ".broker/$archive" -C .broker
     if ($LASTEXITCODE) { throw 'Kafka extraction failed' }
