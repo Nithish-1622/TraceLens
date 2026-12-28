@@ -46,3 +46,7 @@ The production frontend built and 23 TypeScript tests passed. Six browser workfl
 ## 1.0.0-rc.5
 
 Eight browser workflows passed on Compose and again on the public synthetic preview. See [acceptance evidence and remaining scope](docs/transformation.md).
+
+## Ticket delivery monitoring · 1.1.0-rc.4
+
+The booking and publisher-delay browser tests passed against Java, PostgreSQL and Kafka. All ten public browser flows passed against the synthetic preview. Local suites passed 31 Java and 28 frontend tests. [Walkthrough and screenshot](docs/tickets.md).
