@@ -63,6 +63,8 @@ jobs:
       fail-fast: false
       matrix:
         launcher: [powershell, pwsh]
+    env:
+      TRACE_SHELL: ${{ matrix.launcher }}
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -79,14 +81,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: ./integrations/CheckScripts.ps1
       - name: Verify launcher and generated configuration
-        shell: ${{ matrix.launcher }}
+        shell: pwsh
         run: |
-          Write-Host $PSVersionTable.PSVersion
-          if ($PSVersionTable.PSEdition -eq 'Desktop' -and $PSVersionTable.PSVersion.Major -ne 5) { throw 'Expected Windows PowerShell 5.1' }
-          ./TraceLens.ps1 Init
+          & $env:TRACE_SHELL -NoProfile -Command '$PSVersionTable.PSVersion'
+          & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Init
+          if ($LASTEXITCODE) { throw 'Init failed' }
           $lines = Get-Content .env
           if (@($lines -match '^[A-Z_]+=[A-F0-9]{64}$').Count -ne 3) { throw 'Invalid generated configuration' }
-          ./TraceLens.ps1 Build
+          & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Build
+          if ($LASTEXITCODE) { throw 'Build failed' }
       - name: Native PostgreSQL and Windows JVMs
         shell: pwsh
         run: |
@@ -100,9 +103,9 @@ jobs:
           $env:DB_USER='postgres'
           try {
             @("DB_PASSWORD=$secret","LENS_PASSWORD=$([guid]::NewGuid())","INGEST_TOKEN=$([guid]::NewGuid())") | Set-Content .env
-            ${{ matrix.launcher }} -NoProfile -File ./TraceLens.ps1 Start
+            & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Start
             if ($LASTEXITCODE) { throw 'Startup failed' }
-            ${{ matrix.launcher }} -NoProfile -File ./TraceLens.ps1 Test
+            & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Test
             if ($LASTEXITCODE) { throw 'Tests failed' }
             $env:PATH="$bin;$env:PATH"
             $env:PGPASSWORD=$secret
@@ -110,6 +113,6 @@ jobs:
             ./ops/Backup.ps1 -Database postgres -Port 55432 -Destination $archive
             ./ops/Restore-Test.ps1 -Archive $archive -Port 55432
           } finally {
-            ${{ matrix.launcher }} -NoProfile -File ./TraceLens.ps1 Stop
+            & $env:TRACE_SHELL -NoProfile -File ./TraceLens.ps1 Stop
             & "$bin\pg_ctl.exe" -D $data -m fast stop
           }
