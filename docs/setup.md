@@ -72,4 +72,3 @@ The smoke test sends real synthetic requests and creates experiments. Run it in 
 Set OTEL_SERVICE_NAME, OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:8080/v1/traces and OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-lens-key=YOUR_INGEST_TOKEN on an instrumented process. Use an alphanumeric token. Send uncompressed batches. All input shares one workspace. Use only trusted synthetic data. Do not expose the HTTP listener publicly.
 
 See [architecture and contracts](architecture.md) and [verification](../PROGRESS.md).
-

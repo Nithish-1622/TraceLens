@@ -1,8 +1,9 @@
 # Windows release archive
 
-Download the release ZIP and checksum from the same GitHub prerelease page. Compare the digest with Get-FileHash before extracting into a new folder. Do not overlay an existing installation. The Windows package contains the compiled application and demo agent. A source checkout is required only for rebuilding.
+The GitHub prerelease links to a compiled Actions artifact. Sign in and download it before its retention period expires, or use the separately supplied Windows ZIP and checksum. When you have a checksum, compare it with Get-FileHash before extracting into a new folder. Do not overlay an existing installation. The Windows package contains the compiled application and demo agent. A source checkout is required only for rebuilding.
 
 ```powershell
+# Adjust the filename if you downloaded the Actions artifact.
 Get-FileHash .\TraceLens-Windows-v1.0.0-rc.2.zip
 Expand-Archive .\TraceLens-Windows-v1.0.0-rc.2.zip -DestinationPath .\TraceLens
 Set-Location TraceLens
