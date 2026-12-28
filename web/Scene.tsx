@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Line, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useRef } from "react";
-import { Mesh, Vector3 } from "three";
+import { Vector3 } from "three";
 import { topology } from "./graph";
 import { profile } from "./service";
 type XYZ = [number, number, number];
@@ -51,7 +51,11 @@ function Device({
         lit
       />
       <Tile size={[1.6, 0.12, 1.43]} at={[0, -0.03, 0]} color="#354565" />
-      {name === "gateway" ? (
+      {name==="CACHE"?<group>{[0,1,2,3].map(i=><group key={i} position={[-.48+i*.32,.37,0]}><Tile size={[.15,.7,1]} at={[0,0,0]} color="#16867a"/><Tile size={[.16,.04,1]} at={[0,.34,0]} color="#67fed1" lit/></group>)}</group>
+      :name==="QUEUE"?<group><Tile at={[0,.22,0]} size={[1.5,.24,.76]} color="#425682"/>{[-.48,0,.48].map(x=><Tile key={x} at={[x,.56,0]} size={[.38,.42,.46]} color="#edac61"/>)}</group>
+      :name==="WORKER"?<group position={[0,.55,0]}><mesh><torusGeometry args={[.4,.11,12,32]}/><meshStandardMaterial color="#78bafa"/></mesh>{Array.from({length:8},(_,i)=><group key={i} rotation={[0,0,i*Math.PI/4]}><Tile at={[0,.5,0]} size={[.15,.2,.16]} color="#9fc8ff"/></group>)}</group>
+      :name==="EXTERNAL"?<mesh position={[0,.55,0]}><octahedronGeometry args={[.65]}/><meshStandardMaterial color="#d8a4ff" flatShading/></mesh>
+      :name === "gateway" ? (
         <group position={[0, 0.62, 0]}>
           <mesh>
             <sphereGeometry args={[0.58, 40, 28]} />
@@ -221,6 +225,9 @@ export default function Scene({
                 color={signal?.failed?"#ff737c":running ? "#52deaf" : "#627495"}
                 lineWidth={2.5}
               />
+              <mesh position={a.clone().lerp(b,.5)} rotation={[0,Math.atan2(b.x-a.x,b.z-a.z),0]}>
+                <mesh rotation={[Math.PI/2,0,0]}><coneGeometry args={[.08,.24,8]}/><meshBasicMaterial color={running?"#66eac6":"#9babd4"}/></mesh>
+              </mesh>
               {running &&
                 !matchMedia("(prefers-reduced-motion: reduce)").matches && (
                   <mesh position={a.clone().lerp(b,signal!.fraction)}><sphereGeometry args={[.085,10,8]}/><meshBasicMaterial color={signal?.failed?"#ff8e89":"#b4ffeb"}/></mesh>

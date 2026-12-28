@@ -1,3 +1,4 @@
+import TraceLinks from "./TraceLinks"
 import Connect from "./Connect"
 import Inspect from "./Inspect"
 import {traceFlow,discovered} from "./twin"
@@ -39,7 +40,7 @@ function App() {
       .then(W)
       .catch((e) => E(String(e)));
   }, []);
-  const [keep,keepStudio]=useState(false); const [connect,C]=useState(false),[fold,F]=useState(false),[speed,V]=useState(1),[query,Q]=useState(""),[draft,D]=useState<{route:Route;trace?:string;key:number}>(),[camera,K]=useState("Orbit"),[reset,Z]=useState(0)
+  const [keep,keepStudio]=useState(false); const [connect,C]=useState(false),[fold,F]=useState(false),[speed,V]=useState(1),[query,Q]=useState(""),[draft,D]=useState<{route:Route;trace?:string;id?:number;key:number}>(),[camera,K]=useState("Orbit"),[reset,Z]=useState(0)
   const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
@@ -51,6 +52,7 @@ function App() {
     [busy, B] = useState(false),
     [progress, P] = useState(1),
     [playing, R] = useState(false);
+  const [tick,restart]=useState(0);
   const [archive, setArchive] = useState<Span[]>([]);
   const [incidents, setIncidents] = useState<
     { trace: string; nanos: string; affected: number }[]
@@ -61,7 +63,7 @@ function App() {
       if (!data.length) throw Error("Trace expired");
       setArchive(data);
       T(id);
-      P(0);
+      P(0);restart(t=>t+1);
       R(true);
     } catch (e) {
       N(String(e));
@@ -78,7 +80,7 @@ function App() {
       if (p === 1) R(false);
     }, 32);
     return () => clearInterval(timer);
-  }, [playing,speed,trace || spans[0]?.trace]);
+  }, [playing,speed,tick,trace || spans[0]?.trace]);
   async function checkout(timeout: boolean) {
     B(true);
     N("Sending request…");
@@ -114,7 +116,7 @@ function App() {
       !trace &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      P(0);
+      P(0);restart(t=>t+1);
       R(true);
     }
     latest.current = current;
@@ -247,7 +249,7 @@ function App() {
             </details>
             {notice && <p role="status">{notice}</p>}
             <div className="layout">
-              <article className="map" id="canvas">
+              <article className="map" style={mode==="Map"||graph.nodes.length>48?{overflow:"auto"}:undefined} id="canvas">
                 <div className="toolbar">
                   <span>
                     <Workflow size={16} /> {graph.nodes.length} services ·{" "}
@@ -255,7 +257,7 @@ function App() {
                   </span>
                   <div>
                     <button title="Full screen" aria-label="Full screen" onClick={()=>document.fullscreenElement?document.exitFullscreen():document.getElementById("canvas")?.requestFullscreen?.()}><Maximize/></button>
-                    {mode==="3D"&&<select aria-label="Camera" value={camera} onChange={e=>{K(e.target.value);Z(reset+1)}}>{["Orbit","Isometric","Top down","Focus"].map(c=><option key={c}>{c}</option>)}</select>}
+                    {mode==="3D"&&<button aria-label="Reset camera" title="Reset camera" onClick={()=>{K("Orbit");Z(reset+1)}}><RotateCcw/></button>} {mode==="3D"&&<select aria-label="Camera" value={camera} onChange={e=>{K(e.target.value);Z(reset+1)}}>{["Orbit","Isometric","Top down","Focus"].map(c=><option key={c}>{c}</option>)}</select>}
                     <button
                       className={
                         mode === "Map" || graph.nodes.length > 48 ? "on" : ""
@@ -304,7 +306,7 @@ function App() {
                     </small>
                   </div>
                 ) : (
-                  <div className="plot">
+                  <div className="plot" style={graph.nodes.length>5?{minWidth:new Set(graph.nodes.map(n=>n.x)).size*180,minHeight:Math.max(400,...graph.nodes.map(n=>graph.nodes.filter(x=>x.x===n.x).length*140+140))}:undefined}>
                     <svg
                       width="100%"
                       height="100%"
@@ -321,7 +323,7 @@ function App() {
                             fill="none"
                             d={`M${a.x} ${a.y} C${(a.x + b.x) / 2} ${a.y},${(a.x + b.x) / 2} ${b.y},${b.x} ${b.y}`}
                             stroke={
-                              flow.edges.has(e.from+">"+e.to) ? "#52deaf" : "#6677b2"
+                              flow.edges.get(e.from+">"+e.to)?.failed?"#ff8383":flow.edges.has(e.from+">"+e.to) ? "#52deaf" : "#6677b2"
                             }
                             strokeWidth="2"
                             strokeDasharray="6 4"
@@ -430,7 +432,9 @@ function App() {
                     aria-label="Trace"
                     value={trace}
                     onChange={(e) => {
-                      T(e.target.value);
+                      const id=e.target.value
+                      if(id)setArchive(visible.filter(s=>s.trace===id))
+                      T(id);
                       R(false);
                       P(1);
                     }}
@@ -449,7 +453,7 @@ function App() {
                     onClick={() => {
                       setArchive(path.slice().reverse());
                       T(current);
-                      P(0);
+                      P(0);restart(t=>t+1);
                       R(true);
                     }}
                     aria-label="Replay"
@@ -465,7 +469,8 @@ function App() {
  <select aria-label="Trace speed" value={speed} onChange={e=>V(+e.target.value)}>{[.25,.5,1,2,4].map(v=><option key={v} value={v}>{v}×</option>)}</select>
  <button onClick={()=>{T("");P(1);R(false)}}>Latest window</button></div>
  <p>Trace {current} · {path[0].service} · {fmt(duration)} · {path.filter(s=>s.failed).length} failed spans</p>
- <Evidence path={path} history={spans} choose={choose} />{" "}
+ <TraceLinks path={path} open={v=>{D({key:Date.now(),id:v.id,route:v.route});show("network")}}/>
+                <Evidence path={path} history={spans} choose={name=>{choose(name);document.getElementById("canvas")?.scrollIntoView({block:"center"})}} />{" "}
                 {suspect && (
                   <p className="bad">
                     Possible origin · {suspect.service} reported an error in{" "}

@@ -64,3 +64,18 @@
 .spark{display:flex;height:78px;gap:1px;align-items:end;background:repeating-linear-gradient(#242c39 0px,#242c39 1px,transparent 1px,transparent 20px)}
 .spark span{flex:1}.player input{width:100%}
 .capacitybar{height:7px;display:block;border-radius:8px;background:#85caff;margin-top:5px}
+.eventGraph{position:relative;background:#10151c}
+.eventNode{position:absolute;transform:translate(-50%,-50%);width:148px;text-align:center;border-radius:8px;padding:8px;background:#202632;color:#adb7cd;border:1px solid #3f4858;font-size:13px}
+.eventNode strong{display:block;font-size:13px;letter-spacing:0}
+.eventNode.lost{background:#451f2d;border-color:#fc7890;color:#ffbbc5}
+.eventNode.processing{background:#14372e;border-color:#50c8a1;color:#9df1d6}
+.eventNode small{letter-spacing:0}
+.desk .history{max-height:114px}
+.desk .map .toolbar select{font-size:12px}
+.desk .map .toolbar button{padding:6px 9px}
+.desk .map .toolbar>div{align-items:center}
+.desk .map .toolbar{position:sticky;left:0;top:0;z-index:12}
+.desk .map{max-height:78vh}
+.desk .map:fullscreen{max-height:none}
+.desk .layout{grid-template-columns:minmax(0,1fr) clamp(280px,24%,350px)}
+@media(max-width:1120px){.desk .layout{grid-template-columns:1fr}}
