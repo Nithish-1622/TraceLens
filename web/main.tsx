@@ -129,10 +129,10 @@ function App() {
   return (
     <>
       <header>
-        <strong>
+        <strong><a href="/" aria-label="TraceLens home" style={{display:"flex",alignItems:"center",gap:7,color:"inherit",textDecoration:"none"}}>
           <img width="42" height="42" src="/tracelens.png" alt="" />
           TraceLens
-        </strong>
+        </a></strong>
         <nav>
           <button
             className={!network && !studio ? "on" : ""}
