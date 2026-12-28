@@ -45,6 +45,7 @@ jobs:
             README.md
             CHANGELOG.md
             VERSION
+            LICENSE
             TraceLens.ps1
             docs/
             benchmarks/
