@@ -13,7 +13,7 @@ record Sweep(Scenario base,Route candidate,Objective objective,List<Integer> rat
         if(base==null || candidate==null || objective==null || rates.isEmpty() || rates.size()>8 ||
             repeats<2 || repeats>10 || rates.stream().anyMatch(r->r<1||r>10000) ||
             new HashSet<>(rates).size()!=rates.size() || !rates.contains(base.rate()) ||
-            (long)base.count()*rates.size()*repeats*(base.route().nodes().size()+candidate.nodes().size())>2000000)
+            (long)base.count()*rates.size()*repeats*(1+base.execution().retries())*(base.route().nodes().size()+candidate.nodes().size())>2000000)
             throw new IllegalArgumentException("Invalid sweep");
         if(base.workload()==Workload.CLOSED && rates.size()!=1)throw new IllegalArgumentException("Closed load uses users");
         base.repeat(candidate,base.rate(),base.seed());

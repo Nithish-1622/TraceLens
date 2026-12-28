@@ -13,6 +13,11 @@ final class Workers {
 
     Workers(Station model){this.model=model;}
 
+    int load(){return active+queue.size();}
+    int occupied(){return active;}
+    int waiting(){return queue.size();}
+    void hold(double duration){busy+=duration;}
+
     Admission admit(int id,double at){
         if(active<model.workers()){active++;return Admission.RUN;}
         if(queue.size()>=model.queue()){refused++;return Admission.REJECT;}

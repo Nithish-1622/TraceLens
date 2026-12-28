@@ -23,7 +23,7 @@ class Forecasts {
         try {
             return db.queryForObject("""
                 insert into forecast(parent,specification,report,engine)
-                values(?,?::jsonb,?::jsonb,'network-1') returning id
+                values(?,?::jsonb,?::jsonb,'network-2') returning id
                 """,Long.class,parent,json.writeValueAsString(input),json.writeValueAsString(result));
         } catch(JacksonException e){throw new IllegalStateException(e);}
     }
