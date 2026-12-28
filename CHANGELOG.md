@@ -45,3 +45,7 @@ The root page now presents a guided checkout trace with an animated service map,
 ## 1.0.0-rc.5
 
 Fork live topology into an editable candidate. Save immutable snapshots, import YAML, compare execution modes, inspect event playback and test throughput and queue objectives. See [validation and limitations](docs/transformation.md).
+
+## 1.1.0-rc.1
+
+Optional ticket booking sandbox with two booking processes, a cached catalog, throttling, Kafka, a notification queue and an isolated trace view. See [Windows setup and scope](docs/tickets.md).
