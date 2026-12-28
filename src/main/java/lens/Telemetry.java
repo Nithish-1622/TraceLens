@@ -44,6 +44,10 @@ class Telemetry {
                     .filter(a -> a.getKey().equals("service.name"))
                     .map(a -> a.getValue().getStringValue()).findFirst().orElse("");
                 if (!name.matches("[a-zA-Z0-9._-]{1,80}")) throw new IllegalArgumentException();
+                String instance=resource.getResource().getAttributesList().stream()
+                    .filter(a -> a.getKey().equals("service.instance.id"))
+                    .map(a -> a.getValue().getStringValue()).filter(v -> v.matches("[a-zA-Z0-9._-]{1,96}"))
+                    .findFirst().orElse(null);
                 for (var scope : resource.getScopeSpansList()) for (var s : scope.getSpansList()) {
                     long start = s.getStartTimeUnixNano();
                     if (rows.size() >= 2000 || s.getTraceId().size()!=16 || s.getSpanId().size()!=8
@@ -51,17 +55,21 @@ class Telemetry {
                         || s.getSpanId().equals(com.google.protobuf.ByteString.copyFrom(new byte[8]))
                         || s.getTraceId().equals(com.google.protobuf.ByteString.copyFrom(new byte[16])))
                         throw new IllegalArgumentException();
+                    String protocol=s.getAttributesList().stream()
+                        .filter(a -> Set.of("network.protocol.name","rpc.system","messaging.system","db.system.name").contains(a.getKey()))
+                        .map(a -> a.getValue().getStringValue()).filter(v -> v.matches("[a-zA-Z0-9._-]{1,40}"))
+                        .findFirst().orElse(null);
                     rows.add(new Object[]{hex.formatHex(s.getTraceId().toByteArray()),
                         hex.formatHex(s.getSpanId().toByteArray()), hex.formatHex(s.getParentSpanId().toByteArray()),
                         name, start, (s.getEndTimeUnixNano()-start)/1e6,
-                        s.getStatus().getCode()==Status.StatusCode.STATUS_CODE_ERROR});
+                        s.getStatus().getCode()==Status.StatusCode.STATUS_CODE_ERROR,instance,protocol});
                 }
             }
         } catch (IOException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         if (rows.isEmpty()) return new byte[0];
-        int[] writes = db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed) values(?,?,?,?,?,?,?) on conflict do nothing",rows);
+        int[] writes = db.batchUpdate("insert into span(trace,id,parent,service,started,ms,failed,instance,protocol) values(?,?,?,?,?,?,?,?,?) on conflict do nothing",rows);
         if (Arrays.stream(writes).anyMatch(n -> n!=0)) live.changed.set(true);
         return new byte[0];
     }
@@ -83,7 +91,7 @@ class Telemetry {
     @GetMapping("/api/traces/{id:[a-f0-9]{32}}")
     List<Map<String,Object>> trace(@PathVariable String id) {
         return db.queryForList("""
-            select trace,id,parent,service,started::text as nanos,ms,failed
+            select trace,id,parent,service,started::text as nanos,ms,failed,instance,protocol
             from span where trace=? order by started desc limit 1500
             """,id);
     }
@@ -93,7 +101,7 @@ class Telemetry {
         return db.queryForList("""
             with latest as (select trace,last_seen from trace_window
               order by last_seen desc,trace limit 50)
-            select trace,id,parent,service,started::text as nanos,ms,failed
+            select trace,id,parent,service,started::text as nanos,ms,failed,instance,protocol
             from span join latest using(trace) order by started desc limit 1500
             """);
     }
