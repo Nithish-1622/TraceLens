@@ -57,3 +57,7 @@ Count successful delivery by unique booking trace. A broker restart produced dup
 ## 1.1.0-rc.3
 
 Both the main launcher and ticket companion support Windows PowerShell 5.1. Init generates configuration without building or starting services. Maintenance scripts may still require PowerShell 7.
+
+## 1.1.0-rc.4
+
+Add native Kafka startup for Windows, live booking database and broker metrics, reversible delivery holds and replay updates for late spans. See [ticket monitoring](docs/tickets.md).

@@ -4,8 +4,8 @@ The GitHub prerelease links to a compiled Actions artifact. Sign in and download
 
 ```powershell
 # Adjust the filename if you downloaded the Actions artifact.
-Get-FileHash .\TraceLens-Windows-v1.1.0-rc.3.zip
-Expand-Archive .\TraceLens-Windows-v1.1.0-rc.3.zip -DestinationPath .\TraceLens
+Get-FileHash .\TraceLens-Windows-v1.1.0-rc.4.zip
+Expand-Archive .\TraceLens-Windows-v1.1.0-rc.4.zip -DestinationPath .\TraceLens
 Set-Location TraceLens
 ```
 
