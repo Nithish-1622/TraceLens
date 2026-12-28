@@ -42,6 +42,11 @@ jobs:
             target/demo/
             compose.yaml
             demo/start.sh
+            demo/tickets/*.py
+            demo/tickets/*.ps1
+            demo/tickets/*.yaml
+            demo/tickets/requirements.txt
+            web/tickets.spec.js
             README.md
             CHANGELOG.md
             VERSION

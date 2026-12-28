@@ -10,7 +10,10 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
 
 key = os.environ["INGEST_TOKEN"]
 lens = os.getenv("TICKET_LENS", "http://127.0.0.1:8080")
-broker = {"bootstrap.servers": os.getenv("TICKET_BROKER", "127.0.0.1:9092")}
+broker = {
+    "broker.address.family": "v4",
+    "bootstrap.servers": os.getenv("TICKET_BROKER", "127.0.0.1:9092"),
+}
 topic = "lens.ticket.confirmed"
 jobs = queue.Queue(32)
 exports = queue.Queue(1024)
@@ -185,6 +188,8 @@ def notify():
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         port = self.server.server_port
+        if self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site"):
+            return self.send_error(403)
         if port == 19100:
             if self.path not in ("/book", "/decline", "/catalog", "/burst"):
                 return self.send_error(404)

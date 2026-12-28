@@ -1,0 +1,5 @@
+name: tracelens-tickets
+services:
+  kafka:
+    image: apache/kafka-native:3.9.1@sha256:37edf221890d67f9cfa0f540702b001ce4570157bd7875d35916f1bd670a2eee
+    ports: ["127.0.0.1:9092:9092"]
