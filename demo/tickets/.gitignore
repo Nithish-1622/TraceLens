@@ -1,0 +1,3 @@
+tickets.sqlite3*
+__pycache__/
+.venv/
