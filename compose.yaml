@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+  app:
+    image: eclipse-temurin:21-jre-alpine
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["java","-Xmx512m","-jar","/app.jar"]
+    volumes: ["./target/tracelens.jar:/app.jar:ro"]
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:postgresql://db/postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      LENS_PASSWORD: ${LENS_PASSWORD:?set LENS_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
+      LENS_PROJECT: ${LENS_PROJECT:-checkout}
+      LENS_ENV: ${LENS_ENV:-local}
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      INGEST_PREVIOUS: ${INGEST_PREVIOUS:-}
+      DEMO_URL: http://demo:9001
+  demo:
+    image: eclipse-temurin:21-jre-alpine
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./target/demo:/demo:ro","./demo/start.sh:/start.sh:ro"]
+    command: ["sh","/start.sh"]
+    environment:
+      DEMO_BIND: 0.0.0.0
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://app:8080
+      OTEL_EXPORTER_OTLP_HEADERS: x-lens-key=${INGEST_TOKEN:?set INGEST_TOKEN}
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_BSP_SCHEDULE_DELAY: 500
+volumes:
+  data:

@@ -1,0 +1,44 @@
+name: Dependency review
+on:
+  pull_request:
+  push:
+    branches: [ci/portable-review]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check npm lockfile including development tools
+        run: cd web && npm audit --audit-level=high
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Resolve packaged JVM dependencies
+        run: ./mvnw -B -DskipTests package
+      - run: mkdir release-scan && cp target/tracelens.jar release-scan/
+      - name: Scan shipped JAR including transitive dependencies
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: release-scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: json
+          output: dependency-report.json
+          list-all-pkgs: true
+      - name: Verify package detection
+        if: always()
+        run: |
+          jq -r '.Results[]? | [.Type, (.Packages | length), (.Vulnerabilities | length)] | @tsv' dependency-report.json
+          jq -r '.Results[]?.Vulnerabilities[]? | [.PkgName,.InstalledVersion,.FixedVersion,.Severity] | @tsv' dependency-report.json
+          jq -e '[.Results[]?.Packages[]?.Name | select(contains("spring-boot"))] | length > 0' dependency-report.json

@@ -1,0 +1,39 @@
+# TraceLens releases
+
+Versioned candidates use annotated vMAJOR.MINOR.PATCH-rc.N tags on verified pre-production commits. Stable versions require reviewed promotion to main. Never move a published tag. Run ./version.sh VERSION before cutting a candidate, record changes here, run verification and push the annotated tag. CI checks agreement between the tag, Maven, npm and VERSION and archives tested packages.
+
+## 0.1.0-rc.1
+
+Retrospective baseline at 919b8d4. Service discovery, trace replay and seeded capacity comparison. The original package manifests predate synchronized versioning.
+
+## 0.2.0-rc.1
+
+Native Windows lifecycle, Windows CI, authenticated change events with polling recovery, seven-day incident retrieval, rolling baselines, ranked hypotheses and upstream impact evidence.
+
+## 0.3.0-rc.1
+
+Bounded network simulation, event playback, resource inspection, asynchronous cancellable jobs, empirical demand fitting, workload sweeps, explicit objectives, paired seeds, immutable forecasts and Windows k6 validation.
+
+## 0.4.0-rc.1
+
+Eight evidence-based architecture rules, reversible candidate edits, bounded resource search, persisted alternatives and explicit optimization trade-offs. Includes Windows runner files in the archive.
+
+## 0.4.0-rc.2
+
+Supersedes rc.1, which failed Windows module resolution. Uses distinct component names on case-insensitive filesystems and checks naming in CI.
+
+## 0.5.0-rc.1
+
+Local manifest and Jaeger imports, Docker and Kubernetes inventory adapters, Collector configuration, live edge reconciliation, editable topology previews and Windows integration documentation.
+
+## 1.0.0-rc.1
+
+Pre-production qualification build. Adds project and environment binding, an optional viewer role, ingestion key rotation, limiting of request sizes and rates, a recent-trace index, on-demand 3D rendering, live trace animation and Windows backup and restore checks. Review docs/security.md, docs/recovery.md and docs/distribution.md before installation. Use a dedicated database and back up before applying migrations.
+
+## 1.0.0-rc.2
+
+Use this candidate in preference to earlier builds. It moves to Spring Boot 4.2.1, Jackson 3, Tomcat 11.0.30 and PostgreSQL JDBC 42.7.15. The dependency workflow independently checks the npm lockfile and packaged JVM libraries, fails on high or critical findings and requires actual Spring Boot package detection. No schema changes from rc.1. The [portable distribution guide](docs/distribution.md) covers Windows installation.
+
+## 1.0.0-rc.3
+
+New TraceLens mark, locally hosted Google Sans, responsive trace metrics, curved 2D links and interactive service models with replay-driven packets. Desktop browsers with WebGL2 open in 3D. Small screens open in 2D.
