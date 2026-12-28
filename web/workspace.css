@@ -501,3 +501,14 @@
 .delivery .actions button {
   margin-left: auto;
 }
+.ticketPanel [role="status"] {
+  position: static;
+  transform: none;
+  background: transparent;
+  color: #b4deff;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.ticketPanel [role="status"]:empty {
+  display: none;
+}
