@@ -449,3 +449,33 @@
     grid-template-columns: 1fr;
   }
 }
+.ticketPanel {
+  background: linear-gradient(115deg, #172439, #111b24);
+  padding: 18px 22px;
+  border: 1px solid #344567;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.ticketPanel small {
+  color: #abc9fe;
+}
+.ticketPanel h2 {
+  margin: 7px 0;
+}
+.ticketPanel p {
+  margin: 8px 0 14px;
+}
+.ticketStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.ticketStats b {
+  display: block;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ticketPanel .actions {
+  flex-wrap: wrap;
+}
