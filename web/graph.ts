@@ -88,3 +88,14 @@ export function suspected(spans: Span[]) {
       !spans.some((c) => c.trace === s.trace && c.parent === s.id && c.failed),
   );
 }
+
+/** The mailbox uses trace as its idempotency key across Kafka redeliveries. */
+export function deliveredBookings(
+  spans: Pick<Span, "trace" | "failed" | "service">[],
+) {
+  return new Set(
+    spans
+      .filter((s) => s.service === "ticket-mailer" && !s.failed)
+      .map((s) => s.trace),
+  ).size;
+}

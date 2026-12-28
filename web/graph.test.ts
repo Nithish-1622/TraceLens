@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { topology, suspected } from "./graph.ts";
+import { topology, suspected, deliveredBookings } from "./graph.ts";
 test("out of order and incomplete traces do not cross-link", () => {
   const a = {
     trace: "a",
@@ -113,4 +113,16 @@ test("isolated fork reports capacity differences", () => {
     b = structuredClone(a);
   b.nodes[0].workers++;
   assert.deepEqual(changes(a, b), ["gateway · workers 2 → 3"]);
+});
+test("Kafka retries count one mailbox delivery per trace", () => {
+  const ok = { service: "ticket-mailer", trace: "booking-1", failed: false };
+  assert.equal(
+    deliveredBookings([
+      ok,
+      ok,
+      { ...ok, trace: "booking-2", failed: true },
+      { ...ok, trace: "unrelated", service: "kafka" },
+    ]),
+    1,
+  );
 });

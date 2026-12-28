@@ -1,3 +1,4 @@
+import { deliveredBookings } from "./graph";
 import { useState } from "react";
 import type { Span } from "./graph";
 import { api } from "./api";
@@ -43,7 +44,7 @@ export default function Tickets({
     ["Reserved", rows("booking-db").filter((s) => !s.failed).length],
     ["Rate limited", rows("rate-limiter").filter((s) => s.failed).length],
     ["Declined", rows("payment-sandbox").filter((s) => s.failed).length],
-    ["Mail delivered", rows("ticket-mailer").filter((s) => !s.failed).length],
+    ["Mail delivered", deliveredBookings(spans)],
   ];
   return (
     <article className="ticketPanel">
