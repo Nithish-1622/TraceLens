@@ -11,15 +11,17 @@
 [![Java](https://img.shields.io/badge/Java-21-b45309)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
 
-[**Try the interactive demo**](https://tracelens-temp-preview.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.3) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.4) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 </div>
 
 TraceLens is a Windows-first digital twin for distributed systems. It reconstructs service calls from OpenTelemetry traces and lets you explore them in 2D and 3D. A Java discrete-event simulator compares changes to workers, queues, cache behavior, and database capacity without touching the running services.
 
-[![TraceLens showing the checkout gateway, service dependencies, error evidence and a replay timeline](docs/screenshots/topology.png)](https://tracelens-temp-preview.vercel.app/)
+[![TraceLens showing the checkout gateway, service dependencies, error evidence and a replay timeline](docs/screenshots/topology.png)](https://tracelens-nithish.vercel.app/)
 
-> **Preview scope** — The [temporary Vercel demo](https://tracelens-temp-preview.vercel.app/) uses synthetic traces and browser-local simulations. Data stays in the current tab. The Windows application runs the Java engine and stores observations and experiments in PostgreSQL.
+Open the [product tour](https://tracelens-nithish.vercel.app/) to compare sample checkout timings or [enter the demo workspace](https://tracelens-nithish.vercel.app/?workspace) directly.
+
+> **Preview scope** — The [Vercel demo](https://tracelens-nithish.vercel.app/) uses synthetic traces and browser-local simulations. Data stays in the current tab. The Windows application runs the Java engine and stores observations and experiments in PostgreSQL.
 
 ## Investigate a checkout failure
 

@@ -37,3 +37,7 @@ Use this candidate in preference to earlier builds. It moves to Spring Boot 4.2.
 ## 1.0.0-rc.3
 
 New TraceLens mark, locally hosted Google Sans, responsive trace metrics, curved 2D links and interactive service models with replay-driven packets. Desktop browsers with WebGL2 open in 3D. Small screens open in 2D.
+
+## 1.0.0-rc.4
+
+The root page now presents a guided checkout trace with an animated service map, a timing comparison and reduced-motion support. Bookmark /?workspace for direct access to the dashboard.
