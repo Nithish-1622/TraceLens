@@ -37,6 +37,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tracelens-${{ github.ref_name }}
+          include-hidden-files: true
           path: |
             target/tracelens.jar
             target/demo/
@@ -45,6 +46,9 @@ jobs:
             demo/tickets/*.py
             demo/tickets/*.ps1
             demo/tickets/*.yaml
+            demo/tickets/broker.xml
+            mvnw.cmd
+            .mvn/wrapper/maven-wrapper.properties
             demo/tickets/requirements.txt
             web/tickets.spec.js
             README.md

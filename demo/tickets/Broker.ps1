@@ -2,23 +2,15 @@
 # Called from Start.ps1 in the ticket directory. Keep Kafka state across launches.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$archive = 'kafka_2.13-3.9.1.tgz'
-$hash = '1EA204BA73411737A275429CA976D440F007FF0957B90B19BE41DC5A4BAE52617267769BE9F0B5791714D0B3C4C760605BD426FAEA39EDD90763585523FA2CFE'
-$dir = '.broker/kafka_2.13-3.9.1'
-if (!(Test-Path "$dir/libs/kafka_2.13-3.9.1.jar")) {
-    New-Item -ItemType Directory -Force .broker | Out-Null
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $url = "https://archive.apache.org/dist/kafka/3.9.1/$archive"
-    Write-Host "Downloading $archive from Apache..."
-    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        curl.exe --fail --silent --show-error --max-time 180 --retry 1 --output ".broker/$archive" $url
-        if ($LASTEXITCODE) { throw 'Kafka download failed' }
-    } else {
-        Invoke-WebRequest -UseBasicParsing $url -TimeoutSec 180 -OutFile ".broker/$archive"
-    }
-    if ((Get-FileHash ".broker/$archive" -Algorithm SHA512).Hash -ne $hash) { throw 'Kafka checksum mismatch' }
-    tar.exe -xzf ".broker/$archive" -C .broker
-    if ($LASTEXITCODE) { throw 'Kafka extraction failed' }
+$dir = '.broker/kafka-3.9.1'
+if (!(Test-Path "$dir/ready")) {
+    Push-Location ../..
+    try {
+        & .\mvnw.cmd -B -ntp -C -f demo/tickets/broker.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies "-DoutputDirectory=$PSScriptRoot/$dir/libs" | Out-Host
+        if ($LASTEXITCODE) { throw 'Could not resolve Kafka libraries.' }
+    } finally { Pop-Location }
+    if (!(Test-Path "$dir/libs/kafka_2.13-3.9.1.jar")) { throw 'Missing Kafka server library' }
+    New-Item -ItemType File "$dir/ready" | Out-Null
 }
 @'
 process.roles=broker,controller

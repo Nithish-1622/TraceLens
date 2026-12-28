@@ -6,10 +6,10 @@
 
 ## Run with real telemetry on Windows
 
-Use a trusted development machine. Install the [native Windows release](distribution.md), Python 3.12 x64 and Java 21. Native Kafka uses Windows tar.exe. Docker Desktop is optional. Keep the TraceLens app on Windows so it can reach the companion on loopback. Run from the release directory in two Windows PowerShell 5.1 or PowerShell 7 terminals.
+Use a trusted development machine. Install the [native Windows release](distribution.md), Python 3.12 x64 and Java 21. Native Kafka uses the included Maven wrapper and JDK 21. Docker Desktop is optional. Keep the TraceLens app on Windows so it can reach the companion on loopback. Run from the release directory in two Windows PowerShell 5.1 or PowerShell 7 terminals.
 
 1. Configure PostgreSQL and .env as described in the README. Start the compiled app with `powershell.exe -NoProfile -File .\TraceLens.ps1 Start`.
-2. In the second terminal run `powershell.exe -NoProfile -File .\demo\tickets\Start.ps1 -NativeKafka`. The first run downloads Apache Kafka 3.9.1 and checks its SHA-512 digest. This creates a Python environment, starts a single local Kafka broker and launches four HTTP processes. Allow the broker a few seconds to start.
+2. In the second terminal run `powershell.exe -NoProfile -File .\demo\tickets\Start.ps1 -NativeKafka`. The first run resolves Apache Kafka 3.9.1 libraries from Maven Central with strict checksum checks. This creates a Python environment, starts a single local Kafka broker and launches four HTTP processes. Allow the broker a few seconds to start.
 3. Open [Ticket booking](http://127.0.0.1:8080/?workspace&tickets) using the operator account, adjusting the port if needed. Alternatively select **Architecture → Ticket booking**.
 4. Stop the companion with Ctrl+C. Native Kafka keeps its files under demo/tickets/.broker. To use Docker Desktop instead, omit -NativeKafka and stop the container with `docker compose -f demo/tickets/kafka.yaml stop`. Keep the same broker between runs. Stop TraceLens with `powershell.exe -NoProfile -File .\TraceLens.ps1 Stop`.
 
