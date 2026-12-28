@@ -34,3 +34,7 @@ A separate PostgreSQL restore retained the same workspace identity, 1,204 spans,
 ### Deployment limits
 
 A single application instance and database serve one project and environment. Additional workspaces require separate installations, databases and ports. The synthetic demo does not operate a real financial service. Imported deployment data is a point-in-time snapshot. Multi-host execution, arbitrary traffic mixes, general causal inference, optional scientific or AI services and automated remediation are outside this build. No customer environment, external ingress, SSO, enterprise multi-tenancy, continuous cluster synchronization or production rollout has been validated. Review the outstanding constraints and release criteria before promotion.
+
+## 1.0.0-rc.3 visual refresh
+
+The TypeScript suite passed 23 tests and Maven verified 24 Java tests. Chromium passed five isolated preview workflows. Checked 1366px desktop and 390px phone layouts, the bundled Google Sans face and the 3D to 2D transition. Replaced detached HTML label roots after reproducing a missing service during replay. WebGL2 is optional. The 3D module is loaded separately and is about 1 MB before compression. The preview uses tab-local synthetic data.
