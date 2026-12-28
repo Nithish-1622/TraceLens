@@ -48,3 +48,16 @@
 .desk .map:fullscreen{width:100%;height:100%;margin:0}
 @media(max-width:1120px){.desk .layout{grid-template-columns:1fr}.desk .inspector{max-height:none}.desk .scope{font-size:11px}.desk .rail{width:185px}.desk:not(.fold){--rail:185px}}
 @media(max-width:850px){.desk,.desk:not(.fold){--rail:0px;padding:0}.desk header{position:static;flex-wrap:wrap;height:auto;padding:10px;gap:6px}.desk header .scope{order:5;flex:1}.desk header small{margin-left:auto}.desk .find{order:6;margin:0}.find input{width:125px}.desk:not(.fold) .rail{position:static;width:100%;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:6px}.rail small{display:none}.desk .rail button{flex:none}.desk .toolbar{gap:6px}.desk .plot{min-height:375px}.desk .scene{height:360px;min-height:340px}.desk .top{gap:8px}.desk .metrics b{font-size:16px}.desk main{width:94%}.desk .inspector{resize:none}.desk .versions select{max-width:100%}}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) 260px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.board{overflow:auto;background:#111721;max-height:550px}
+.board .plot{height:100%}
+.desk .board .node{width:136px}
+.desk .fault{border-color:#ff8989}
+.properties{padding:16px;background:#1b222d}
+.properties button{padding:7px;font-size:12px}
+.properties input{width:80px}
+.desk .chiprow button{font-size:12px;padding:7px 10px}
+.desk .columns article{margin:0}
+.desk .columns .properties{min-width:0}
+.desk .plot>svg{width:100%;height:100%}
+@media(max-width:900px){.builder{grid-template-columns:1fr}}

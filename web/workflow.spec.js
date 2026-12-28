@@ -53,7 +53,7 @@ test("checkout, discovery, failure, replay and experiment", async ({
 test("forecast, inspect and restore an immutable version", async ({ page }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await expect(page.getByText(/Capacity envelope/)).toBeVisible({
     timeout: 15000,
@@ -62,7 +62,7 @@ test("forecast, inspect and restore an immutable version", async ({ page }) => {
   await page.getByText("Play events").first().click();
   await expect(page.getByText("Pause")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.locator(".history button").first().click();
   await expect(page.getByText(/Capacity envelope/)).toBeVisible();
 });
@@ -72,7 +72,7 @@ test("search worker plans and prepare an evidence-backed fork", async ({
   test.setTimeout(90000);
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await page.getByRole("button", { name: /Search .* alternatives/ }).click();
   await expect(page.locator("ol li")).toHaveCount(5, { timeout: 60000 });
@@ -90,7 +90,7 @@ test("load a declared topology and inspect the candidate preview", async ({
 }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
   await page.getByRole("link", {name:"Explore TraceLens"}).click();
-  await page.getByRole("button", { name: "Network studio" }).click();
+  await page.getByRole("button", { name: "Simulation Studio" }).click();
   await page.getByText("Import or export architecture").click();
   await page
     .getByLabel("Open JSON")

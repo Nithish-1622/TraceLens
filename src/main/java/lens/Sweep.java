@@ -3,7 +3,8 @@ package lens;
 import java.util.*;
 import java.util.function.IntConsumer;
 
-record Sweep(Scenario base,Route candidate,Objective objective,List<Integer> rates,int repeats) {
+record Sweep(Scenario base,Route candidate,Objective objective,List<Integer> rates,int repeats, Long architecture) {
+    Sweep(Scenario base,Route candidate,Objective objective,List<Integer> rates,int repeats){this(base,candidate,objective,rates,repeats,null);}
     record Point(String model,int offered,double low,double high,double throughput,double error,
                  boolean passes,int completedRuns){}
     record Report(List<Point> points,Network.Result baseline,Network.Result candidate){}

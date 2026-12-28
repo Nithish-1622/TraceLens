@@ -31,6 +31,7 @@ class Forecasts {
     @PostMapping(consumes="application/json")
     @ResponseStatus(HttpStatus.ACCEPTED)
     Map<String,Object> start(@RequestBody Sweep input,@RequestParam(required=false) Long parent){
+        if(input.architecture()!=null&&!Boolean.TRUE.equals(db.queryForObject("select exists(select 1 from architecture_version where id=?)",Boolean.class,input.architecture())))throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if(parent!=null&&!Boolean.TRUE.equals(db.queryForObject(
              "select exists(select 1 from forecast where id=?)",Boolean.class,parent)))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

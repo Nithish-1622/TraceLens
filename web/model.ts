@@ -30,6 +30,7 @@ export type Settings = {
   seed: number;
 };
 export type Sweep = {
+  architecture?:number;
   base: Settings;
   candidate: Route;
   objective: {
