@@ -15,6 +15,8 @@ export default function Capacity({ saved }: { saved: Forecast }) {
         {saved.engine} · {s.repeats} paired seeds starting at {s.base.seed}. P95
         ≤ {s.objective.p95Ms} ms · errors ≤ {s.objective.errorPercent}% ·
         utilization ≤ {s.objective.utilizationPercent}%.
+        {s.objective.minimumThroughput!=null&&" Throughput ≥ "+s.objective.minimumThroughput+"/s."}
+        {s.objective.maximumQueue!=null&&" Queue ≤ "+s.objective.maximumQueue+" per replica."}
       </p>
       {!closed &&
         ["Baseline", "Candidate"].map((model) => {
@@ -55,6 +57,7 @@ export default function Capacity({ saved }: { saved: Forecast }) {
                 {p.completedRuns
                   ? p.low.toFixed(1) + " – " + p.high.toFixed(1)
                   : "No completions"}
+                <span className="capacitybar" style={{width:100*p.high/Math.max(1,...points.map(x=>x.high))+"%",background:p.high>s.objective.p95Ms?"#ef9479":"#94afff"}}/>
               </td>
               <td>{p.throughput.toFixed(1)}</td>
               <td>{p.error.toFixed(2)}%</td>

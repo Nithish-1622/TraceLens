@@ -15,8 +15,8 @@ import { useForecast } from "./useForecast";
 import Capacity from "./Capacity";
 import ResourceReport from "./ResourceReport";
 
-export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];initial?:{route:Route;trace?:string};demo:boolean }) {
-  const [parent,setParent]=useState<number>(),[origin,setOrigin]=useState(initial?.trace)
+export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];initial?:{route:Route;trace?:string;id?:number};demo:boolean }) {
+  const [parent,setParent]=useState<number|undefined>(initial?.id),[origin,setOrigin]=useState(initial?.trace)
  const [input, change] = useState(() =>initial?{...scenario(initial.route),candidate:structuredClone(initial.route)}:scenario(fixture()));
   const { base, candidate, objective } = input;
   const { job, error, saved, history, open, run, cancel, fail, busy, reset } =
@@ -41,6 +41,8 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
         ];
   const policy=base.execution??pipeline
   const issue =
+    (objective.maximumQueue!=null&&(!Number.isInteger(objective.maximumQueue)||objective.maximumQueue<0||objective.maximumQueue>20000)?"Peak queue must be an integer from 0 to 20,000.":"")||
+    ((objective.minimumThroughput??0)<0||(objective.minimumThroughput??0)>1e9?"Invalid throughput objective.":"")||
     validate(base.route) ||
     validate(candidate) || policyIssue(base.route,policy,demo)||policyIssue(candidate,policy,demo)||
     (Math.max(base.route.nodes.length,candidate.nodes.length)*base.count*(policy.retries+1)>200000?"Maximum 200,000 potential visits per run.":"")||
@@ -81,7 +83,7 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
         <Versions candidate={candidate} parent={parent} trace={origin} restore={load} select={setParent}/>
         <ExecutionControls demo={demo} policy={policy} change={execution=>setBase({execution})}/>
         <Builder demo={demo} route={candidate} base={base.route} change={candidate=>change({...input,candidate})}/>
-        <Inventory load={load} spans={spans} route={base.route} />
+        <Inventory load={load} spans={spans} route={candidate} />
         <DraftView model={candidate} />
         <div className="columns">
           <RouteEditor
@@ -144,6 +146,7 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
               />
             </label>
             <h3>Objectives</h3>
+            {(["minimumThroughput","maximumQueue"] as const).map(k=><label key={k}>{k==="maximumQueue"?"Peak queue / replica":"Minimum completed/s"}<input type="number" min="0" placeholder="No limit" value={objective[k]??""} onChange={e=>change({...input,objective:{...objective,[k]:e.target.value===""?null:+e.target.value}})}/></label>)}
             {(["p95Ms", "errorPercent", "utilizationPercent"] as const).map(
               (k) => (
                 <label key={k}>
@@ -226,8 +229,8 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
                 .catch(fail)
             }
           />
-          <ResourceReport title="Baseline" r={saved.report.baseline} />
-          <ResourceReport title="Candidate" r={saved.report.candidate} />
+          <ResourceReport route={saved.specification.base.route} title="Baseline" r={saved.report.baseline} />
+          <ResourceReport route={saved.specification.candidate} title="Candidate" r={saved.report.candidate} />
         </div>
       )}
     </section>

@@ -37,7 +37,7 @@ export default function Builder({route,base,change,demo}:{route:Route;base:Route
  {g.edges.map(e=>{const a=g.nodes.find(x=>x.name===e.from)!,b=g.nodes.find(x=>x.name===e.to)!
  return <g key={e.from+">"+e.to}><line x1={a.x+"%"} y1={a.y+"%"} x2={b.x+"%"} y2={b.y+"%"} stroke="#7086b7" strokeWidth="2"/><line x1={a.x+"%"} y1={a.y+"%"} x2={(a.x+b.x)/2+"%"} y2={(a.y+b.y)/2+"%"} markerEnd="url(#tip)" stroke="#7086b7" strokeWidth="2"/></g>})}</svg>
  {g.nodes.map(x=>{const m=route.nodes.find(y=>y.name===x.name)!,{Icon,color}=profile(m.name)
- return <button key={x.name} aria-label={"Edit "+x.name} className={"node "+(n===m?"on ":"")+(m.errorPercent?"fault":"")} style={{left:x.x+"%",top:x.y+"%"}} onClick={()=>pick(x.name)}><Icon color={color}/>{x.name}<small>{m.kind} · ×{m.workers}</small>{m.errorPercent>0&&<span className="bad">{m.errorPercent}% fault</span>}</button>})}
+ return <button key={x.name} aria-label={"Edit "+x.name} className={"node "+(n===m?"on ":"")+(m.errorPercent?"fault":"")} style={{left:x.x+"%",top:x.y+"%"}} onClick={()=>pick(x.name)}><Icon color={color}/>{x.name}<small>{m.kind} · {m.replicas??1} × {m.workers}</small>{m.errorPercent>0&&<span className="bad">{m.errorPercent}% fault</span>}</button>})}
  </div></div>
  <div className="properties"><small>{n.source} · {n.samples.length} samples</small><h2>{n.name}</h2>
  <label>Replicas<input disabled={demo} type="number" min={1} max={16} value={n.replicas??1} onChange={e=>update({replicas:+e.target.value})}/></label><label>{n.kind==="DATABASE"?"Connections":"Workers"}<input aria-label="Branch workers" type="number" min={1} max={128} value={n.workers} onChange={e=>update({workers:+e.target.value})}/></label>

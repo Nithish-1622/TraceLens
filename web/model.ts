@@ -39,6 +39,8 @@ export type Sweep = {
     p95Ms: number;
     errorPercent: number;
     utilizationPercent: number;
+    minimumThroughput?:number|null
+    maximumQueue?:number|null
   };
   rates: number[];
   repeats: number;

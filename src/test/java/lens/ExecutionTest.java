@@ -41,4 +41,15 @@ class ExecutionTest {
         assertTrue(r.frames().size()<=250);
         assertTrue(r.frames().stream().mapToInt(Network.Frame::events).sum()>3000);
     }
+    @Test void objectivesUseCompletedThroughputAndPerReplicaPeak(){
+        var r=run(tree,PARALLEL,50,0,0);
+        assertTrue(new Objective(10000,100,100,1.0,100).passes(r));
+        assertFalse(new Objective(10000,100,100,1000.0,100).passes(r));
+        assertFalse(new Objective(10000,100,100,1.0,0).passes(r));
+        assertTrue(r.p50()<=r.p95()&&r.p95()<=r.p99());
+    }
+    @Test void rejectsSharedChildAndPipelineFork(){
+        var graph=new Route(tree.nodes(),List.of("a>b","a>c","b>c"),"a");
+        assertThrows(IllegalArgumentException.class,()->run(graph,PARALLEL,1,0,0));
+    }
 }

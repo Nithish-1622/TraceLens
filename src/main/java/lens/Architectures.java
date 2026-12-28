@@ -22,7 +22,8 @@ class Architectures {
     Architectures(JdbcTemplate db,ObjectMapper json){this.db=db;this.json=json;}
 
     @GetMapping
-    List<Map<String,Object>> list(){
+    List<Map<String,Object>> list(@RequestParam(required=false) String trace){
+        if(trace!=null)return db.queryForList("select id,parent,label,created,trace from architecture_version where trace=? order by id desc limit 100",trace);
         return db.queryForList("select id,parent,label,created,trace from architecture_version order by id desc limit 100");
     }
 

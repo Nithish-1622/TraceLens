@@ -9,7 +9,12 @@ final class Network {
     record Frame(double time,int request,String station,String event,int replica,int busy,int queued,
                  int events,int completed,int losses,int peak){}
     record Result(int completed,int rejected,int failed,double p95,double throughput,double duration,
-                  List<Workers.Stats> resources,List<Frame> frames){}
+                  List<Workers.Stats> resources,List<Frame> frames,double p50,double p99,int timeouts,int deliveryFailures){
+        Result(int completed,int rejected,int failed,double p95,double throughput,double duration,
+               List<Workers.Stats> resources,List<Frame> frames){
+            this(completed,rejected,failed,p95,throughput,duration,resources,frames,0,0,0,0);
+        }
+    }
     private final Scenario config;
     private final Execution policy;
     private final EventClock clock=new EventClock();
@@ -20,7 +25,7 @@ final class Network {
     private final double[] arrivals,latencies,blocked;
     private final String[] problems;
     private final boolean[] ended;
-    private int issued,completed,rejected,failed;
+    private int issued,completed,rejected,failed,timeouts,deliveryFailures;
 
     Network(Scenario config){
         this.config=config;
@@ -83,7 +88,7 @@ final class Network {
     }
     private void returned(int id,int i,String problem){
         if(i==0||policy.mode()==PIPELINE){end(id,i,problem);return;}
-        if(policy.mode()==ASYNC){record(id,i,problem==null?"Delivered":"Delivery failed");return;}
+        if(policy.mode()==ASYNC){if(problem!=null)deliveryFailures++;record(id,i,problem==null?"Delivered":"Delivery failed");return;}
         int p=parent[i],k=slot(id,p);
         if(problem!=null)problems[k]=problem;
         if(--pending[k]>0)return;
@@ -163,7 +168,7 @@ final class Network {
             switch(event.type()){
                 case ENTER -> enter(id,i);
                 case EXIT -> exit(id,i);
-                case DEADLINE -> end(id,0,"Timeout");
+                case DEADLINE -> {timeouts++;end(id,0,"Timeout");}
             }
         }
         if(completed+failed+rejected!=config.count())throw new IllegalStateException("Incomplete accounting");
@@ -171,6 +176,8 @@ final class Network {
         List<Workers.Stats> stats=new ArrayList<>();
         for(var group:pools)stats.add(aggregate(group,duration));
         return new Result(completed,rejected,failed,completed==0?0:latencies[(int)Math.ceil(.95*completed)-1],
-            completed*1000/Math.max(duration,1e-12),duration,List.copyOf(stats),log.frames());
+            completed*1000/Math.max(duration,1e-12),duration,List.copyOf(stats),log.frames(),
+            completed==0?0:latencies[(completed-1)/2],
+            completed==0?0:latencies[(int)Math.ceil(.99*completed)-1],timeouts,deliveryFailures);
     }
 }

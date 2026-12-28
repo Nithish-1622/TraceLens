@@ -10,7 +10,7 @@ export type Result = {
   completed: number;
   rejected: number;
   failed: number;
-  p95: number;
+  p95: number; p50?:number;p99?:number;timeouts?:number;deliveryFailures?:number;
   throughput: number;
   duration: number;
   frames: Frame[];
