@@ -15,7 +15,7 @@ export async function api(path: string, body?: unknown): Promise<any> {
     return {
       project: "Checkout demo",
       environment: "Preview",
-      version: "1.0.0-rc.3",
+      version: "1.0.0-rc.4",
     };
   if (path === "spans") return recent();
   if (path === "checkout")

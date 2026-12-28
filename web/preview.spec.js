@@ -14,6 +14,7 @@ test("checkout, discovery, failure, replay and experiment", async ({
 }) => {
   test.setTimeout(120000);
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("link", {name:"Explore TraceLens"}).click();
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   const errors = [];
@@ -51,6 +52,7 @@ test("checkout, discovery, failure, replay and experiment", async ({
 });
 test("forecast, inspect and restore an immutable version", async ({ page }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("link", {name:"Explore TraceLens"}).click();
   await page.getByRole("button", { name: "Network studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await expect(page.getByText(/Capacity envelope/)).toBeVisible({
@@ -69,6 +71,7 @@ test("search worker plans and prepare an evidence-backed fork", async ({
 }) => {
   test.setTimeout(90000);
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("link", {name:"Explore TraceLens"}).click();
   await page.getByRole("button", { name: "Network studio" }).click();
   await page.getByRole("button", { name: "Run network sweep" }).click();
   await page.getByRole("button", { name: /Search .* alternatives/ }).click();
@@ -86,6 +89,7 @@ test("load a declared topology and inspect the candidate preview", async ({
   page,
 }) => {
   await page.goto(process.env.BASE_URL || "http://localhost:8080");
+  await page.getByRole("link", {name:"Explore TraceLens"}).click();
   await page.getByRole("button", { name: "Network studio" }).click();
   await page.getByText("Import or export architecture").click();
   await page
@@ -98,6 +102,22 @@ test("load a declared topology and inspect the candidate preview", async ({
 });
 test('identify isolated browser preview',async({page})=>{
  await page.goto(process.env.BASE_URL||'http://localhost:8080')
+  await page.getByRole("link", {name:"Explore TraceLens"}).click();
  await expect(page.getByText(/· v[0-9]+\.[0-9]+/)).toBeVisible()
  await expect(page.getByText('● Demo',{exact:true})).toBeVisible({timeout:15000})
+})
+test("mobile tour compares traces and opens the workspace",async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.emulateMedia({reducedMotion:"reduce"})
+ await page.goto(process.env.BASE_URL||"http://localhost:8080")
+ await expect(page.getByRole("heading",{level:1})).toContainText("Trace every call.")
+ await page.getByRole("link",{name:"See how it works"}).click()
+ await page.locator("#walkthrough").getByRole("button",{name:"Payment timeout"}).click()
+ await expect(page.locator(".chart b")).toHaveText("409 ms")
+ await expect(page.locator("figure button[aria-pressed=true]")).toHaveText("Payment timeout")
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390)
+ await page.getByRole("link",{name:"Open workspace"}).first().click()
+ await expect(page.getByRole("button",{name:"Run checkout"})).toBeVisible()
+ await page.getByRole("link",{name:"TraceLens home"}).click()
+ await expect(page.locator("h1")).toContainText("Find the delay.")
 })
