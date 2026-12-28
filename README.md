@@ -11,7 +11,7 @@
 [![Java](https://img.shields.io/badge/Java-21-b45309)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
 
-[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.4) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[**Try the interactive demo**](https://tracelens-nithish.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.5) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -27,7 +27,7 @@ Open the [product tour](https://tracelens-nithish.vercel.app/) to compare sample
 
 1. **Capture a request.** Select **Run checkout** to follow a request from the gateway through orders, inventory, and payments. Switch to 3D and inspect a service.
 2. **Replay a timeout.** Select **Payment timeout**, then **Replay**. Inspect upstream errors and the evidence behind each ranked hypothesis. Missing spans can change the ranking.
-3. **Compare alternatives.** Open **Network studio**, fork a baseline, and change a worker pool or queue limit. Run a sweep to see which tested rates satisfy your latency, loss, and utilization objectives.
+3. **Compare alternatives.** Open **Simulation Studio**, fork a baseline, and change a worker pool or queue limit. Run a sweep to see which tested rates satisfy your latency, loss, and utilization objectives.
 
 | Interactive topology | Network experiments |
 | --- | --- |
@@ -62,7 +62,7 @@ flowchart LR
     E -->|Results and replay| B
 ```
 
-The simulation visits each reachable station once in dependency order. It models serial execution and bounded queues. For parallel calls, validate the model against measurements before using estimates for capacity decisions.
+Choose pipeline, sequential, parallel or asynchronous execution for a supported route. Validate estimates against measured traffic before sizing infrastructure. Read the [engineering record](docs/transformation.md) for verification and remaining limits.
 
 ## Documentation
 
