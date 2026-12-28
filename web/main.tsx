@@ -10,10 +10,11 @@ import {
   Play,
   Activity,
   TriangleAlert,
-  Box,
+  Network,
   RotateCcw,
 } from "lucide-react";
 import { topology, suspected, type Span } from "./graph";
+import { profile } from "./service";
 import Studio from "./Studio";
 import { api } from "./api";
 import "./style.css";
@@ -35,7 +36,7 @@ function App() {
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
     [trace, T] = useState(""),
-    [mode, M] = useState("Map"),
+    [mode, M] = useState(gl && innerWidth > 900 ? "3D" : "Map"),
     [studio, S] = useState(false),
     [error, E] = useState(""),
     [notice, N] = useState(""),
@@ -111,6 +112,7 @@ function App() {
     latest.current = current;
   }, [current, trace]);
   const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
+  const Icon = profile(node?.name ?? "").Icon;
   const offset = (s: Span) =>
     Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
   const duration = Math.max(0.001, ...path.map((s) => offset(s) + s.ms));
@@ -128,7 +130,7 @@ function App() {
     <>
       <header>
         <strong>
-          <Boxes size={26} />
+          <img width="42" height="42" src="/tracelens.png" alt="" />
           TraceLens
         </strong>
         <nav>
@@ -159,7 +161,7 @@ function App() {
               setNetwork(true);
             }}
           >
-            Network studio
+            <Network /> Network studio
           </button>
         </nav>
         <small className={error ? "bad" : "good"}>
@@ -167,10 +169,7 @@ function App() {
         </small>
       </header>
       <main>
-        <div className="preview-note">
-          <b>Interactive preview</b> Synthetic traces · Browser simulation ·
-          Saved in this tab only
-        </div>
+        <div className="preview-note"><b>Interactive preview</b> Synthetic traces · Browser simulation · Saved in this tab only</div>
         {error && <p role="alert">{error}</p>}
         {network ? (
           <NetworkStudio spans={spans} />
@@ -210,6 +209,28 @@ function App() {
                 </button>
               </div>
             </div>
+            {path.length > 0 && (
+              <section className="metrics" aria-label="Selected trace metrics">
+                <div>
+                  <span>Trace duration</span>
+                  <b>{fmt(duration)}</b>
+                </div>
+                <div>
+                  <span>Services</span>
+                  <b>{new Set(path.map((s) => s.service)).size}</b>
+                </div>
+                <div>
+                  <span>Spans</span>
+                  <b>{path.length}</b>
+                </div>
+                <div>
+                  <span>Failed spans</span>
+                  <b className={path.some((s) => s.failed) ? "bad" : "good"}>
+                    {path.filter((s) => s.failed).length}
+                  </b>
+                </div>
+              </section>
+            )}
             <details
               onToggle={(e) => {
                 if (e.currentTarget.open)
@@ -218,7 +239,7 @@ function App() {
                     .catch((e) => N(String(e)));
               }}
             >
-              <summary>Incident archive · demo session</summary>
+              <summary>Incident archive · this tab</summary>
               <div className="history">
                 {!incidents.length && <p>No retained failures</p>}
                 {incidents.map((i) => (
@@ -236,11 +257,14 @@ function App() {
               <article className="map">
                 <div className="toolbar">
                   <span>
-                    {graph.nodes.length} services · {graph.edges.length} links
+                    <Workflow size={16} /> {graph.nodes.length} services ·{" "}
+                    {graph.edges.length} links
                   </span>
                   <div>
                     <button
-                      className={mode === "Map" ? "on" : ""}
+                      className={
+                        mode === "Map" || graph.nodes.length > 48 ? "on" : ""
+                      }
                       onClick={() => M("Map")}
                     >
                       2D
@@ -271,27 +295,36 @@ function App() {
                     </button>
                   </div>
                 ) : mode === "3D" && graph.nodes.length <= 48 ? (
-                  <Suspense fallback="Loading scene…">
-                    <Scene
-                      graph={graph}
-                      active={active}
-                      selected={node.name}
-                      choose={choose}
-                    />
-                  </Suspense>
+                  <div className="scene">
+                    <Suspense fallback="Loading scene…">
+                      <Scene
+                        graph={graph}
+                        active={active}
+                        selected={node.name}
+                        choose={choose}
+                      />
+                    </Suspense>
+                    <small className="hint">
+                      Drag to orbit · Scroll to zoom
+                    </small>
+                  </div>
                 ) : (
                   <div className="plot">
-                    <svg width="100%" height="100%">
+                    <svg
+                      width="100%"
+                      height="100%"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                    >
                       {graph.edges.map((e) => {
                         const a = lookup(e.from),
                           b = lookup(e.to);
                         return (
-                          <line
+                          <path
                             key={e.from + ">" + e.to}
-                            x1={a.x + "%"}
-                            y1={a.y + "%"}
-                            x2={b.x + "%"}
-                            y2={b.y + "%"}
+                            vectorEffect="non-scaling-stroke"
+                            fill="none"
+                            d={`M${a.x} ${a.y} C${(a.x + b.x) / 2} ${a.y},${(a.x + b.x) / 2} ${b.y},${b.x} ${b.y}`}
                             stroke={
                               active.includes(b.name) ? "#52deaf" : "#6677b2"
                             }
@@ -313,7 +346,10 @@ function App() {
                         }
                         onClick={() => choose(n.name)}
                       >
-                        <Box />
+                        {(() => {
+                          const { Icon, color } = profile(n.name);
+                          return <Icon color={color} />;
+                        })()}
                         {n.name}
                         <small
                           className={
@@ -327,9 +363,12 @@ function App() {
                   </div>
                 )}
               </article>
-              <article>
+              <article className="inspector">
                 <small>INSPECTOR</small>
-                <h2>{node?.name ?? "No selection"}</h2>
+                <h2>
+                  <Icon color={profile(node?.name ?? "").color} />{" "}
+                  {node?.name ?? "No selection"}
+                </h2>
                 {node && (
                   <>
                     <label>
@@ -460,7 +499,9 @@ function App() {
                         style={{
                           left: (offset(s) / duration) * 100 + "%",
                           width: (s.ms / duration) * 100 + "%",
-                          background: s.failed ? "#ef737b" : "#8b9cff",
+                          background: s.failed
+                            ? "#ef737b"
+                            : profile(s.service).color,
                           opacity: offset(s) > progress * duration ? 0.2 : 1,
                         }}
                       />
