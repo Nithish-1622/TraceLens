@@ -18,7 +18,12 @@ class Demo {
             .timeout(Duration.ofSeconds(6)).build();
         return Map.of("status",client.send(request,HttpResponse.BodyHandlers.discarding()).statusCode());
     }
-    @PostMapping(value="/api/tickets/{action:book|catalog|decline|burst}", consumes="application/json")
+    @GetMapping(value="/api/tickets/stats", produces="application/json")
+    String ticketStats() throws Exception {
+        return tickets("stats");
+    }
+
+    @PostMapping(value="/api/tickets/{action:book|catalog|decline|burst|hold|resume}", consumes="application/json", produces="application/json")
     String tickets(@PathVariable String action) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:19100/"+action))
             .timeout(Duration.ofSeconds(10)).POST(HttpRequest.BodyPublishers.noBody()).build();

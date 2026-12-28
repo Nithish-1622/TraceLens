@@ -130,12 +130,49 @@ def book(ctx, action, port):
         return 201, f"Seat {number} reserved"
 
 
+hold_until = 0
+retries = 0
+broker_state = "Checking"
+
+
+def monitor():
+    global broker_state
+    from confluent_kafka.admin import AdminClient
+    from confluent_kafka import KafkaException
+
+    client = AdminClient(broker)
+    while True:
+        try:
+            metadata = client.list_topics(timeout=2)
+            broker_state = "Connected" if metadata.brokers else "Offline"
+        except KafkaException:
+            broker_state = "Offline"
+        time.sleep(3)
+
+
+def snapshot():
+    with db() as conn:
+        sold, pending, waiting = conn.execute("""
+            select count(*), (select count(*) from outbox), count(*) - count(mailbox.trace)
+            from seats left join mailbox using(trace)
+        """).fetchone()
+    return dict(
+        sold=sold,
+        outbox=pending,
+        waiting=waiting,
+        retries=retries,
+        broker=broker_state,
+        hold=max(0, round(hold_until - time.monotonic(), 1)),
+    )
+
+
 def publish():
+    global retries
     producer = Producer({**broker, "message.timeout.ms": 4000})
     while True:
         with db() as conn:
             row = conn.execute("select trace,parent from outbox limit 1").fetchone()
-            if row:
+            if row and time.monotonic() >= hold_until:
                 with span(row, "kafka", "kafka") as (message, s):
                     errors = []
                     producer.produce(
@@ -146,6 +183,7 @@ def publish():
                     )
                     if producer.flush(5) or not errors or errors[0]:
                         s.status.code = 2
+                        retries += 1
                         time.sleep(1)
                         continue
                     conn.execute("delete from outbox where trace=?", (row[0],))
@@ -187,10 +225,15 @@ def notify():
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
+        global hold_until
         port = self.server.server_port
         if self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site"):
             return self.send_error(403)
-        if port == 19100:
+        if port == 19100 and self.path in ("/stats", "/hold", "/resume"):
+            if self.path != "/stats":
+                hold_until = time.monotonic() + 30 if self.path == "/hold" else 0
+            result = snapshot()
+        elif port == 19100:
             if self.path not in ("/book", "/decline", "/catalog", "/burst"):
                 return self.send_error(404)
             for _ in range(6 if self.path == "/burst" else 1):
@@ -238,6 +281,6 @@ if __name__ == "__main__":
   create table if not exists mailbox(trace text primary key);""")
     for port in range(19101, 19104):
         get_context("spawn").Process(target=serve, args=(port,), daemon=True).start()
-    for work in [publish, consume, notify]:
+    for work in [publish, consume, notify, monitor]:
         threading.Thread(target=work, daemon=True).start()
     serve(19100)
