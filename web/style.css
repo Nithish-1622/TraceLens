@@ -368,5 +368,19 @@ article {
     flex-wrap: wrap;
   }
 }
-.preview-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#b9c4d9;font-size:13px;margin-bottom:22px}
-.preview-note b{background:#222d4c;color:#c5ceff;border:1px solid #48578a;border-radius:20px;padding:4px 12px}
+.preview-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #b9c4d9;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+.preview-note b {
+  background: #222d4c;
+  color: #c5ceff;
+  border: 1px solid #48578a;
+  border-radius: 20px;
+  padding: 4px 12px;
+}

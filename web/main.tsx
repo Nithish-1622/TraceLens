@@ -21,8 +21,16 @@ const Scene = lazy(() => import("./Scene"));
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const fmt = (v: number) => v.toFixed(1) + " ms";
 function App() {
-  const [workspace,W]=useState<{project:string,environment:string,version:string}>()
-  useEffect(()=>{api("workspace").then(W).catch(e=>E(String(e)))},[])
+  const [workspace, W] = useState<{
+    project: string;
+    environment: string;
+    version: string;
+  }>();
+  useEffect(() => {
+    api("workspace")
+      .then(W)
+      .catch((e) => E(String(e)));
+  }, []);
   const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
@@ -78,24 +86,30 @@ function App() {
       B(false);
     }
   }
-  const {visible,ids,current,path,graph}=useMemo(()=>{
-  const visible =
-    archive.length && trace === archive[0].trace
-      ? [...archive, ...spans.filter((s) => s.trace !== trace)]
-      : spans;
-  const ids = [...new Set(visible.map((s) => s.trace))];
-  const current = ids.includes(trace) ? trace : ids[0];
-  const path = visible.filter((s) => s.trace === current).reverse();
-  const graph = topology(trace && current === trace ? path : spans);
-    return {visible,ids,current,path,graph}
-  },[archive,trace,spans])
-  const latest=useRef<string|undefined>(undefined)
-  useEffect(()=>{
-    if(current&&latest.current!==current&&!trace&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      P(0); R(true)
+  const { visible, ids, current, path, graph } = useMemo(() => {
+    const visible =
+      archive.length && trace === archive[0].trace
+        ? [...archive, ...spans.filter((s) => s.trace !== trace)]
+        : spans;
+    const ids = [...new Set(visible.map((s) => s.trace))];
+    const current = ids.includes(trace) ? trace : ids[0];
+    const path = visible.filter((s) => s.trace === current).reverse();
+    const graph = topology(trace && current === trace ? path : spans);
+    return { visible, ids, current, path, graph };
+  }, [archive, trace, spans]);
+  const latest = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (
+      current &&
+      latest.current !== current &&
+      !trace &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      P(0);
+      R(true);
     }
-    latest.current=current
-  },[current,trace])
+    latest.current = current;
+  }, [current, trace]);
   const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
   const offset = (s: Span) =>
     Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
@@ -152,7 +166,11 @@ function App() {
           ● {error ? "Disconnected" : status}
         </small>
       </header>
-      <main><div className="preview-note"><b>Interactive preview</b> Synthetic traces · Browser simulation · Saved in this tab only</div>
+      <main>
+        <div className="preview-note">
+          <b>Interactive preview</b> Synthetic traces · Browser simulation ·
+          Saved in this tab only
+        </div>
         {error && <p role="alert">{error}</p>}
         {network ? (
           <NetworkStudio spans={spans} />
@@ -166,7 +184,15 @@ function App() {
           <>
             <div className="top">
               <div>
-                <small>{workspace ? workspace.project+" / "+workspace.environment+" · v"+workspace.version : "Workspace"}</small>
+                <small>
+                  {workspace
+                    ? workspace.project +
+                      " / " +
+                      workspace.environment +
+                      " · v" +
+                      workspace.version
+                    : "Workspace"}
+                </small>
                 <h1>Service topology</h1>
               </div>
               <div className="actions">
@@ -220,8 +246,14 @@ function App() {
                       2D
                     </button>
                     <button
-                      disabled={!gl || graph.nodes.length>48}
-                      title={graph.nodes.length>48?"Select a smaller trace for 3D":gl ? "Rotate and zoom" : "WebGL2 unavailable"}
+                      disabled={!gl || graph.nodes.length > 48}
+                      title={
+                        graph.nodes.length > 48
+                          ? "Select a smaller trace for 3D"
+                          : gl
+                            ? "Rotate and zoom"
+                            : "WebGL2 unavailable"
+                      }
                       className={mode === "3D" ? "on" : ""}
                       onClick={() => M("3D")}
                     >
@@ -238,7 +270,7 @@ function App() {
                       Send request
                     </button>
                   </div>
-                ) : mode === "3D" && graph.nodes.length<=48 ? (
+                ) : mode === "3D" && graph.nodes.length <= 48 ? (
                   <Suspense fallback="Loading scene…">
                     <Scene
                       graph={graph}
