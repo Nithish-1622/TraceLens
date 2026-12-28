@@ -11,7 +11,7 @@
 [![Java](https://img.shields.io/badge/Java-21-b45309)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
 
-[**Try the interactive demo**](https://tracelens-temp-preview.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.2) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[**Try the interactive demo**](https://tracelens-temp-preview.vercel.app/) · [Windows download](https://github.com/Nithish-1622/TraceLens/releases/tag/v1.0.0-rc.3) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 </div>
 
