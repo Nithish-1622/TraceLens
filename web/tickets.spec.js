@@ -35,3 +35,30 @@ test("book, deliver, release, cache and throttle", async ({ page }) => {
     page.getByRole("button", { name: "Run checkout" }),
   ).toBeVisible();
 });
+test("hold a confirmed booking, then drain the outbox", async ({ page }) => {
+  test.setTimeout(80000);
+  await page.goto(process.env.BASE_URL + "/?workspace&tickets");
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const count = (name) =>
+    page
+      .locator(".delivery .ticketStats div")
+      .filter({ hasText: name })
+      .locator("b");
+  await expect(count("Outbox")).toHaveText("0", { timeout: 20000 });
+  await click("Hold delivery 30s");
+  try {
+    await page.waitForTimeout(5100);
+    await click("Book ticket");
+    await expect(count("Outbox")).toHaveText("1", { timeout: 12000 });
+    await expect(count("Awaiting mail")).toHaveText("1");
+  } finally {
+    if (await page.getByRole("button", { name: "Resume delivery" }).isVisible())
+      await click("Resume delivery");
+  }
+  await expect(count("Outbox")).toHaveText("0", { timeout: 20000 });
+  await expect(count("Awaiting mail")).toHaveText("0", { timeout: 20000 });
+  await expect(
+    page.locator(".node").filter({ hasText: "ticket-mailer" }),
+  ).toBeVisible({ timeout: 15000 });
+});
