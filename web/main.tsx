@@ -10,10 +10,11 @@ import {
   Play,
   Activity,
   TriangleAlert,
-  Box,
+  Network,
   RotateCcw,
 } from "lucide-react";
 import { topology, suspected, type Span } from "./graph";
+import { profile } from "./service";
 import Studio from "./Studio";
 import { api } from "./api";
 import "./style.css";
@@ -21,13 +22,21 @@ const Scene = lazy(() => import("./Scene"));
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const fmt = (v: number) => v.toFixed(1) + " ms";
 function App() {
-  const [workspace,W]=useState<{project:string,environment:string,version:string}>()
-  useEffect(()=>{api("workspace").then(W).catch(e=>E(String(e)))},[])
+  const [workspace, W] = useState<{
+    project: string;
+    environment: string;
+    version: string;
+  }>();
+  useEffect(() => {
+    api("workspace")
+      .then(W)
+      .catch((e) => E(String(e)));
+  }, []);
   const [network, setNetwork] = useState(false);
   const [spans, set] = useState<Span[]>([]),
     [selected, choose] = useState(""),
     [trace, T] = useState(""),
-    [mode, M] = useState("Map"),
+    [mode, M] = useState(gl && innerWidth > 900 ? "3D" : "Map"),
     [studio, S] = useState(false),
     [error, E] = useState(""),
     [notice, N] = useState(""),
@@ -78,25 +87,32 @@ function App() {
       B(false);
     }
   }
-  const {visible,ids,current,path,graph}=useMemo(()=>{
-  const visible =
-    archive.length && trace === archive[0].trace
-      ? [...archive, ...spans.filter((s) => s.trace !== trace)]
-      : spans;
-  const ids = [...new Set(visible.map((s) => s.trace))];
-  const current = ids.includes(trace) ? trace : ids[0];
-  const path = visible.filter((s) => s.trace === current).reverse();
-  const graph = topology(trace && current === trace ? path : spans);
-    return {visible,ids,current,path,graph}
-  },[archive,trace,spans])
-  const latest=useRef<string|undefined>(undefined)
-  useEffect(()=>{
-    if(current&&latest.current!==current&&!trace&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      P(0); R(true)
+  const { visible, ids, current, path, graph } = useMemo(() => {
+    const visible =
+      archive.length && trace === archive[0].trace
+        ? [...archive, ...spans.filter((s) => s.trace !== trace)]
+        : spans;
+    const ids = [...new Set(visible.map((s) => s.trace))];
+    const current = ids.includes(trace) ? trace : ids[0];
+    const path = visible.filter((s) => s.trace === current).reverse();
+    const graph = topology(trace && current === trace ? path : spans);
+    return { visible, ids, current, path, graph };
+  }, [archive, trace, spans]);
+  const latest = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (
+      current &&
+      latest.current !== current &&
+      !trace &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      P(0);
+      R(true);
     }
-    latest.current=current
-  },[current,trace])
+    latest.current = current;
+  }, [current, trace]);
   const node = graph.nodes.find((n) => n.name === selected) ?? graph.nodes[0];
+  const Icon = profile(node?.name ?? "").Icon;
   const offset = (s: Span) =>
     Number(BigInt(s.nanos) - BigInt(path[0].nanos)) / 1e6;
   const duration = Math.max(0.001, ...path.map((s) => offset(s) + s.ms));
@@ -145,7 +161,7 @@ function App() {
               setNetwork(true);
             }}
           >
-            Network studio
+            <Network /> Network studio
           </button>
         </nav>
         <small className={error ? "bad" : "good"}>
@@ -166,7 +182,15 @@ function App() {
           <>
             <div className="top">
               <div>
-                <small>{workspace ? workspace.project+" / "+workspace.environment+" · v"+workspace.version : "Workspace"}</small>
+                <small>
+                  {workspace
+                    ? workspace.project +
+                      " / " +
+                      workspace.environment +
+                      " · v" +
+                      workspace.version
+                    : "Workspace"}
+                </small>
                 <h1>Service topology</h1>
               </div>
               <div className="actions">
@@ -184,6 +208,28 @@ function App() {
                 </button>
               </div>
             </div>
+            {path.length > 0 && (
+              <section className="metrics" aria-label="Selected trace metrics">
+                <div>
+                  <span>Trace duration</span>
+                  <b>{fmt(duration)}</b>
+                </div>
+                <div>
+                  <span>Services</span>
+                  <b>{new Set(path.map((s) => s.service)).size}</b>
+                </div>
+                <div>
+                  <span>Spans</span>
+                  <b>{path.length}</b>
+                </div>
+                <div>
+                  <span>Failed spans</span>
+                  <b className={path.some((s) => s.failed) ? "bad" : "good"}>
+                    {path.filter((s) => s.failed).length}
+                  </b>
+                </div>
+              </section>
+            )}
             <details
               onToggle={(e) => {
                 if (e.currentTarget.open)
@@ -210,18 +256,27 @@ function App() {
               <article className="map">
                 <div className="toolbar">
                   <span>
-                    {graph.nodes.length} services · {graph.edges.length} links
+                    <Workflow size={16} /> {graph.nodes.length} services ·{" "}
+                    {graph.edges.length} links
                   </span>
                   <div>
                     <button
-                      className={mode === "Map" ? "on" : ""}
+                      className={
+                        mode === "Map" || graph.nodes.length > 48 ? "on" : ""
+                      }
                       onClick={() => M("Map")}
                     >
                       2D
                     </button>
                     <button
-                      disabled={!gl || graph.nodes.length>48}
-                      title={graph.nodes.length>48?"Select a smaller trace for 3D":gl ? "Rotate and zoom" : "WebGL2 unavailable"}
+                      disabled={!gl || graph.nodes.length > 48}
+                      title={
+                        graph.nodes.length > 48
+                          ? "Select a smaller trace for 3D"
+                          : gl
+                            ? "Rotate and zoom"
+                            : "WebGL2 unavailable"
+                      }
                       className={mode === "3D" ? "on" : ""}
                       onClick={() => M("3D")}
                     >
@@ -238,28 +293,37 @@ function App() {
                       Send request
                     </button>
                   </div>
-                ) : mode === "3D" && graph.nodes.length<=48 ? (
-                  <Suspense fallback="Loading scene…">
-                    <Scene
-                      graph={graph}
-                      active={active}
-                      selected={node.name}
-                      choose={choose}
-                    />
-                  </Suspense>
+                ) : mode === "3D" && graph.nodes.length <= 48 ? (
+                  <div className="scene">
+                    <Suspense fallback="Loading scene…">
+                      <Scene
+                        graph={graph}
+                        active={active}
+                        selected={node.name}
+                        choose={choose}
+                      />
+                    </Suspense>
+                    <small className="hint">
+                      Drag to orbit · Scroll to zoom
+                    </small>
+                  </div>
                 ) : (
                   <div className="plot">
-                    <svg width="100%" height="100%">
+                    <svg
+                      width="100%"
+                      height="100%"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                    >
                       {graph.edges.map((e) => {
                         const a = lookup(e.from),
                           b = lookup(e.to);
                         return (
-                          <line
+                          <path
                             key={e.from + ">" + e.to}
-                            x1={a.x + "%"}
-                            y1={a.y + "%"}
-                            x2={b.x + "%"}
-                            y2={b.y + "%"}
+                            vectorEffect="non-scaling-stroke"
+                            fill="none"
+                            d={`M${a.x} ${a.y} C${(a.x + b.x) / 2} ${a.y},${(a.x + b.x) / 2} ${b.y},${b.x} ${b.y}`}
                             stroke={
                               active.includes(b.name) ? "#52deaf" : "#6677b2"
                             }
@@ -281,7 +345,10 @@ function App() {
                         }
                         onClick={() => choose(n.name)}
                       >
-                        <Box />
+                        {(() => {
+                          const { Icon, color } = profile(n.name);
+                          return <Icon color={color} />;
+                        })()}
                         {n.name}
                         <small
                           className={
@@ -295,9 +362,12 @@ function App() {
                   </div>
                 )}
               </article>
-              <article>
+              <article className="inspector">
                 <small>INSPECTOR</small>
-                <h2>{node?.name ?? "No selection"}</h2>
+                <h2>
+                  <Icon color={profile(node?.name ?? "").color} />{" "}
+                  {node?.name ?? "No selection"}
+                </h2>
                 {node && (
                   <>
                     <label>
@@ -428,7 +498,9 @@ function App() {
                         style={{
                           left: (offset(s) / duration) * 100 + "%",
                           width: (s.ms / duration) * 100 + "%",
-                          background: s.failed ? "#ef737b" : "#8b9cff",
+                          background: s.failed
+                            ? "#ef737b"
+                            : profile(s.service).color,
                           opacity: offset(s) > progress * duration ? 0.2 : 1,
                         }}
                       />
