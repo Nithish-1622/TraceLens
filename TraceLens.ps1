@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Build','Start','Stop','Test','Compose','Down')][string]$Action='Start')
+param([ValidateSet('Init','Build','Start','Stop','Test','Compose','Down')][string]$Action='Start')
 $ErrorActionPreference='Stop'
 function Assert-TraceExit([string]$tool) {
     if ($LASTEXITCODE -ne 0) { throw "$tool failed with exit code $LASTEXITCODE" }
@@ -87,6 +87,10 @@ if ($Action -in 'Build') {
     return
 }
 Initialize-TraceConfig
+if ($Action -eq 'Init') {
+    Write-Host 'Configuration ready. Set DB_URL, DB_USER and DB_PASSWORD in .env for native PostgreSQL.'
+    return
+}
 if ($Action -eq 'Test') {
     Push-Location web
     try {
