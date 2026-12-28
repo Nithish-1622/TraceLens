@@ -67,7 +67,7 @@ function App() {
     N("Sending request…");
     try {
       const { status } = await api("checkout", { timeout });
-      N("Checkout · HTTP " + status + " · awaiting telemetry");
+      N("Checkout · HTTP " + status + " · synthetic trace");
       T("");
       P(1);
       R(false);
@@ -152,7 +152,7 @@ function App() {
           ● {error ? "Disconnected" : status}
         </small>
       </header>
-      <main>
+      <main><div className="preview-note"><b>Interactive preview</b> Synthetic traces · Browser simulation · Saved in this tab only</div>
         {error && <p role="alert">{error}</p>}
         {network ? (
           <NetworkStudio spans={spans} />
@@ -192,7 +192,7 @@ function App() {
                     .catch((e) => N(String(e)));
               }}
             >
-              <summary>Incident archive · last 7 days</summary>
+              <summary>Incident archive · demo session</summary>
               <div className="history">
                 {!incidents.length && <p>No retained failures</p>}
                 {incidents.map((i) => (

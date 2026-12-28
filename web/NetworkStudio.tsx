@@ -60,13 +60,13 @@ export default function NetworkStudio({ spans }: { spans: Span[] }) {
               }
             }}
           >
-            Fit from live window
+            Fit from demo window
           </button>
         </div>
       </div>
       <p>
         Start with a declared fixture or fit successful exclusive span durations
-        from the live window. Fewer than five samples use a fixed mean, with a
+        from the demo window. Fewer than five samples use a fixed mean, with a
         10 ms fallback when absent. Worker counts and queue limits remain
         assumptions.
       </p>

@@ -76,7 +76,7 @@ export default function Inventory({
             <thead>
               <tr>
                 <th>Service</th>
-                <th>Live window</th>
+                <th>Demo window</th>
                 <th>Replicas</th>
                 <th>Generation</th>
               </tr>
@@ -118,7 +118,7 @@ export default function Inventory({
               });
             }}
           >
-            Merge matching live calls
+            Merge matching demo calls
           </button>
         </>
       )}

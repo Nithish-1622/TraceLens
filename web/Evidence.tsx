@@ -38,7 +38,7 @@ export default function Evidence({
         </select>
       </label>
       <p>
-        Only earlier spans from the live window are used. Sampling coverage is
+        Only earlier spans from the demo window are used. Sampling coverage is
         unknown. Five samples are required. Overlapping client and server spans
         can skew estimates.
       </p>
