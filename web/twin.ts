@@ -14,7 +14,7 @@ export function changes(a:Route,b:Route){
  for(const n of b.nodes){
  const before=a.nodes.find(m=>m.name===n.name)
  if(!before){rows.push("Added "+n.name);continue}
- for(const k of ["kind","workers","meanMs","queue","hitPercent","errorPercent","demand"] as const)
+ for(const k of ["kind","workers","replicas","meanMs","queue","hitPercent","errorPercent","demand"] as const)
  if(before[k]!==n[k])rows.push(n.name+" · "+k+" "+before[k]+" → "+n[k])
  if(JSON.stringify(n.samples)!==JSON.stringify(before.samples))rows.push(n.name+" · calibration changed")
  }

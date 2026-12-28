@@ -1,3 +1,4 @@
+import ExecutionControls,{pipeline,policyIssue} from "./ExecutionControls"
 import Versions from "./Versions"
 import Builder from "./Builder"
 import Inventory from "./Inventory";
@@ -38,13 +39,15 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
             Math.min(10000, base.rate * 2),
           ]),
         ];
+  const policy=base.execution??pipeline
   const issue =
     validate(base.route) ||
-    validate(candidate) ||
+    validate(candidate) || policyIssue(base.route,policy,demo)||policyIssue(candidate,policy,demo)||
+    (Math.max(base.route.nodes.length,candidate.nodes.length)*base.count*(policy.retries+1)>200000?"Maximum 200,000 potential visits per run.":"")||
     ((candidate.nodes.length + base.route.nodes.length) *
       base.count *
       input.repeats *
-      rates.length >
+      rates.length*(policy.retries+1) >
     2000000
       ? "Reduce the sample size or repeats to stay within two million visits."
       : "");
@@ -74,14 +77,10 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
         10 ms fallback when absent. Worker counts and queue limits remain
         assumptions.
       </p>
-      <p>
-        Each request visits reachable stations once in topological order,
-        serially. Cache hits end the route. Use acyclic graphs with up to 32
-        stations.
-      </p>
       <fieldset disabled={busy}>
         <Versions candidate={candidate} parent={parent} trace={origin} restore={load} select={setParent}/>
-        <Builder route={candidate} base={base.route} change={candidate=>change({...input,candidate})}/>
+        <ExecutionControls demo={demo} policy={policy} change={execution=>setBase({execution})}/>
+        <Builder demo={demo} route={candidate} base={base.route} change={candidate=>change({...input,candidate})}/>
         <Inventory load={load} spans={spans} route={base.route} />
         <DraftView model={candidate} />
         <div className="columns">
@@ -182,7 +181,7 @@ export default function NetworkStudio({ spans,initial,demo }: { spans: Span[];in
       <button
         disabled={busy || !!issue}
         className="primary"
-        onClick={() => run({ ...input, rates,architecture:parent })}
+        onClick={() => run({ ...input,base:{...base,execution:policy}, rates,architecture:parent })}
       >
         Run network sweep
       </button>

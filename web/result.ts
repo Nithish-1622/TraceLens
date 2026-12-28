@@ -1,5 +1,6 @@
 import type { Sweep } from "./model";
 export type Frame = {
+  events?:number;completed?:number;losses?:number;busy?:number;queued?:number;peak?:number;replica?:number;
   time: number;
   request: number;
   station: string;

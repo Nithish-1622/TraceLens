@@ -4,7 +4,7 @@ import {changes} from "./twin"
 import {topology} from "./graph"
 import {validate} from "./validate"
 import {profile} from "./service"
-export default function Builder({route,base,change}:{route:Route;base:Route;change:(r:Route)=>void}){
+export default function Builder({route,base,change,demo}:{route:Route;base:Route;demo:boolean;change:(r:Route)=>void}){
  const [selection,S]=useState(route.entry),[attach,A]=useState(false),[msg,M]=useState("")
  const n=route.nodes.find(x=>x.name===selection)??route.nodes[0]
  const g=topology([],route)
@@ -40,7 +40,7 @@ export default function Builder({route,base,change}:{route:Route;base:Route;chan
  return <button key={x.name} aria-label={"Edit "+x.name} className={"node "+(n===m?"on ":"")+(m.errorPercent?"fault":"")} style={{left:x.x+"%",top:x.y+"%"}} onClick={()=>pick(x.name)}><Icon color={color}/>{x.name}<small>{m.kind} · ×{m.workers}</small>{m.errorPercent>0&&<span className="bad">{m.errorPercent}% fault</span>}</button>})}
  </div></div>
  <div className="properties"><small>{n.source} · {n.samples.length} samples</small><h2>{n.name}</h2>
- <label>{n.kind==="DATABASE"?"Connections":"Workers"}<input aria-label="Branch workers" type="number" min={1} max={128} value={n.workers} onChange={e=>update({workers:+e.target.value})}/></label>
+ <label>Replicas<input disabled={demo} type="number" min={1} max={16} value={n.replicas??1} onChange={e=>update({replicas:+e.target.value})}/></label><label>{n.kind==="DATABASE"?"Connections":"Workers"}<input aria-label="Branch workers" type="number" min={1} max={128} value={n.workers} onChange={e=>update({workers:+e.target.value})}/></label>
  <label>Queue slots<input type="number" min={0} max={20000} value={n.queue} onChange={e=>update({queue:+e.target.value})}/></label>
  <button className={attach?"on":""} onClick={()=>A(!attach)}>{attach?"Pick a target":"Toggle connection"}</button>
  <button disabled={n.name===route.entry} onClick={()=>{change({...route,nodes:route.nodes.filter(x=>x!==n),links:route.links.filter(l=>!l.split(">").includes(n.name))});S(route.entry)}}>Remove</button>
